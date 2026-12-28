@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-28T14:17:00.283Z",
+  "persona": "溫柔親切的台灣國小大姊姊家教老師",
+  "voice": "Aoede",
+  "clips": {
+    "welcome": "audio/welcome.mp3",
+    "stage_1": "audio/stage_1.mp3",
+    "stage_2": "audio/stage_2.mp3",
+    "stage_3": "audio/stage_3.mp3",
+    "manual_quick": "audio/manual_quick.mp3",
+    "manual_editor": "audio/manual_editor.mp3",
+    "manual_anim": "audio/manual_anim.mp3",
+    "manual_faq": "audio/manual_faq.mp3",
+    "manual_full": "audio/manual_full.mp3",
+    "sample_low_math": "audio/sample_low_math.mp3",
+    "sample_low_life": "audio/sample_low_life.mp3",
+    "cue_simple_on": "audio/cue_simple_on.mp3",
+    "cue_crop_done": "audio/cue_crop_done.mp3",
+    "cue_saved_mistake": "audio/cue_saved_mistake.mp3",
+    "cue_mastered_star": "audio/cue_mastered_star.mp3",
+    "cue_copied_prompt": "audio/cue_copied_prompt.mp3"
+  }
+}
