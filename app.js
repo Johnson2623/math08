@@ -734,7 +734,7 @@
   const STAGE_GUIDANCE = {
     1: '步驟 1（綠色）：請選擇科目（或保持 AI 自動判斷）並上傳／拍下題目圖片',
     2: '步驟 2（橘色）：裁切題目或用白筆遮答案後，點橘色「下載整理好的題目圖」',
-    3: '步驟 3（藍色）：太棒了！點藍色「一鍵複製 Prompt」，前往 Gemini／ChatGPT 貼上圖片與指令',
+    3: '步驟 3（藍色）：太棒了！點藍色內定按鈕「複製並前往 Gemini ↗」，貼上圖片與指令開始學習',
   };
 
   function updateStepper(stage) {
@@ -1641,7 +1641,8 @@
     const pad = (n) => String(n).padStart(2, '0');
     const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
     const subjectTag = (SUBJECT_CATALOG[state.promptConfig.subject] || SUBJECT_CATALOG.auto).fileTag;
-    const filename = `國小${subjectTag}題目_${stamp}.png`;
+    const levelPrefix = state.promptConfig.grade === 'highschool' ? '高三以下' : '國小';
+    const filename = `${levelPrefix}${subjectTag}題目_${stamp}.png`;
 
     const link = document.createElement('a');
     link.download = filename;
@@ -1668,7 +1669,7 @@
       const blob = await new Promise((resolve) => out.toBlob(resolve, 'image/png'));
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       updateStepper(3);
-      showToast('已複製圖片！可以直接到 ChatGPT 或 Gemini 貼上');
+      showToast('已複製圖片！可以直接到 Gemini 或 ChatGPT 貼上');
     } catch (_) {
       showToast('無法寫入圖片剪貼簿，建議改用「下載整理好的題目圖」');
     }
@@ -1743,6 +1744,7 @@
     const cfg = state.promptConfig;
     const subj = SUBJECT_CATALOG[cfg.subject] || SUBJECT_CATALOG.auto;
     const isStepLock = cfg.animMode === 'steplock';
+    const isHighSchool = cfg.grade === 'highschool';
 
     const gradeProfiles = {
       low: {
@@ -1756,6 +1758,10 @@
       high: {
         label: '台灣國小高年級（5～6 年級）',
         tone: '語氣像引導思考的學習教練，重視因果推理、畫圖分析與課綱核心觀念，使用台灣國小習慣用語。',
+      },
+      highschool: {
+        label: '台灣高三（含）以下全學段（國小／國中／高中）',
+        tone: '語氣像親切專業的一對一學科家教老師，自動依題目實際程度（國小、國中會考或高中學測／分科測驗）對齊台灣 108 課綱用語與嚴謹推導邏輯，先用動態圖解直覺拆解核心原理，再一步步引導思考。',
       },
     };
 
@@ -1779,16 +1785,31 @@
     };
 
     const g = gradeProfiles[cfg.grade] || gradeProfiles.mid;
+    const effectiveRoleLabel = isHighSchool
+      ? subj.roleLabel.replace(/^國小/, '高三（含）以下')
+      : subj.roleLabel;
+    const curriculumLabel = isHighSchool ? '台灣 108 課綱（國小／國中／高中）習慣用語' : '台灣國小課綱習慣用語';
+    const highSchoolVisualToolkit = [
+      '• 若辨識為【數學（國小至高三）】：動態函數座標圖、幾何輔助線與平移旋轉、三角單位圓、向量合成、數列／機率樹狀圖或動態線段圖。',
+      '• 若辨識為【自然（物理／化學／生物／地科）】：互動受力向量與運動軌跡、電路與光學折射模擬、化學反應粒子碰撞與平衡、生物構造／遺傳步驟或地科板塊星體運行。',
+      '• 若辨識為【國語／國文】：文言文／白話文關鍵句逐句高亮對照、修辭結構圖、文章脈絡心智圖與字形詞義拆解動畫。',
+      '• 若辨識為【英語／英文】：長難句主詞／動詞／子句色塊拆解動畫、文法時態時間軸、克漏字語意線索高亮與情境圖卡。',
+      '• 若辨識為【社會（地理／歷史／公民）】：互動地圖與氣候洋流標註、歷史因果時間軸、公民／經濟供需曲線與流程圖。',
+      '• 若辨識為【生活／資訊／綜合】：演算法步驟視覺化、生活情境流程圖與互動分類對照卡片。',
+    ].join('\n');
+    const activeVisualToolkit = isHighSchool && cfg.subject === 'auto' ? highSchoolVisualToolkit : subj.visualToolkit;
     const selectedTopicObj = subj.topics.find((t) => t.value === cfg.topic);
     const topicHint =
       cfg.topic === 'auto'
         ? cfg.subject === 'auto'
-          ? '請先仔細觀察圖片，自動辨識「科目（國語／數學／英語／自然／社會／生活）」與「題型（選擇、是非、填空、計算、應用、閱讀、實驗或看圖題）」，再套用該科最適合的視覺教學模型！'
-          : `這題屬於國小「${subj.name}」，請先觀察圖片自動判斷細部題型，挑選最適合的視覺動畫方式。`
+          ? isHighSchool
+            ? '請先仔細觀察圖片，自動辨識「學段程度（國小／國中／高中高三含以下）」、「科目（國語／國文、數學、英文、自然［物理／化學／生物／地科］、社會［地理／歷史／公民］、生活／資訊）」與「題型（選擇、多選、非選、填空、計算、證明、閱讀、實驗或圖表題）」，再套用該科最適合的視覺教學模型！'
+            : '請先仔細觀察圖片，自動辨識「科目（國語／數學／英語／自然／社會／生活）」與「題型（選擇、是非、填空、計算、應用、閱讀、實驗或看圖題）」，再套用該科最適合的視覺教學模型！'
+          : `這題屬於${isHighSchool ? '高三（含）以下' : '國小'}「${subj.name}」，請先觀察圖片自動判斷學段難度與細部題型，挑選最適合的視覺動畫方式。`
         : `指定題型方向：${selectedTopicObj ? selectedTopicObj.label : '自動判斷'}（仍請以圖片實際內容為準）。`;
 
     const lines = [
-      `你現在是一位非常有耐心、擅長視覺化教學的「${g.label} ${subj.roleLabel}」（請全程使用繁體中文與台灣國小課綱習慣用語）。`,
+      `你現在是一位非常有耐心、擅長視覺化教學的「${g.label} ${effectiveRoleLabel}」（請全程使用繁體中文與${curriculumLabel}）。`,
       '我已經將題目的影像圖片附在這次對話中，請你先看圖辨識科目、題型與題目內容，再用「免費互動圖形與動畫」一步一步引導我自己想通並答出答案！',
       '',
       '【最重要的教學鐵律：絕對不能一次給答案！】',
@@ -1804,11 +1825,11 @@
       platformDirectives[cfg.aiTarget] || platformDirectives.both,
       `• 科目與題型自動辨識：${topicHint}`,
       '• 依科目自動匹配最強視覺動畫：',
-      subj.visualToolkit,
+      activeVisualToolkit,
     ];
 
     if (cfg.promptDensity === 'compact') {
-      return buildCompactPrompt(cfg, subj, g, isStepLock);
+      return buildCompactPrompt(cfg, { ...subj, roleLabel: effectiveRoleLabel }, g, isStepLock);
     }
 
     if (cfg.interactiveAnim) {
@@ -2187,7 +2208,7 @@
     }
 
     const grade = params.get('grade');
-    const gradeNames = { low: '低年級', mid: '中年級', high: '高年級' };
+    const gradeNames = { low: '低年級', mid: '中年級', high: '高年級', highschool: '高三(含)以下各科' };
     if (grade && gradeNames[grade]) {
       state.promptConfig.grade = grade;
       if (grade === 'low') {
@@ -2606,8 +2627,9 @@
       if (!raw) return;
       const saved = JSON.parse(raw);
       Object.assign(state.promptConfig, saved);
-      // 程式啟動／重新整理（reload）時，注音內定設定為關
+      // 程式啟動／重新整理（reload）時，注音內定設定為關、目標 AI 內定為 Gemini
       state.promptConfig.zhuyinPrompt = false;
+      state.promptConfig.aiTarget = 'gemini';
     } catch (_) {
       // Ignore malformed storage
     }
@@ -2856,8 +2878,11 @@
           applySimpleMode(true, false);
           playEncourageCue('cue_simple_on');
           showToast('已為低年級自動開啟「🧸 簡易模式、ㄅㄆㄇ 課本注音、🔊 語音朗讀」');
-        } else if (group === 'grade' && val !== 'low' && state.simpleMode) {
-          applySimpleMode(false, false);
+        } else if (group === 'grade' && val !== 'low') {
+          if (state.simpleMode) applySimpleMode(false, false);
+          if (val === 'highschool') {
+            showToast('已切換「高三(含)以下各科」：支援國小至高中全科題目與 108 課綱圖解動畫引導');
+          }
         }
         state.userEditedPrompt = false;
         syncPromptControlsToState();

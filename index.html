@@ -98,27 +98,27 @@
           <!-- Dedicated All-Subject Field -->
           <div class="subject-bar" role="region" aria-label="國小全科科目選擇欄位">
             <div class="subject-bar-head">
-              <label class="subject-bar-label" for="subjectSelect">題目科目欄位（支援國小所有科目）</label>
-              <span class="subject-bar-hint">預設由 ChatGPT／Gemini 看圖自動判斷</span>
+              <label class="subject-bar-label" for="subjectSelect">題目科目欄位（支援高三(含)以下所有科目）</label>
+              <span class="subject-bar-hint">預設由 Gemini／ChatGPT 看圖自動判斷</span>
             </div>
             <div class="subject-bar-controls">
               <select id="subjectSelect" class="select-input">
-                <option value="auto">✨ 國小全科・由 AI 看圖自動判斷科目與題型（推薦）</option>
-                <option value="math">數學（計算、應用題、分數、幾何、速率）</option>
-                <option value="chinese">國語（字音字形、成語造句、修辭、閱讀理解、作文）</option>
-                <option value="english">英語（單字發音、句型文法、對話情境、閱讀）</option>
-                <option value="science">自然科學（電路磁鐵、光影聲音、動植物、天氣地科）</option>
-                <option value="social">社會（台灣地理、歷史故事、家鄉文化、公民生活）</option>
-                <option value="life">生活／綜合／健體（低年級生活、健康、藝文常識）</option>
+                <option value="auto">✨ 全科（高三含以下）・由 AI 看圖自動判斷科目與題型（推薦）</option>
+                <option value="math">數學（國小計算應用至國高中代數、幾何、三角、向量、機率）</option>
+                <option value="chinese">國語／國文（字音字形、成語修辭、古文賞析、閱讀理解、作文）</option>
+                <option value="english">英語／英文（單字發音、句型文法、克漏字、對話與閱讀）</option>
+                <option value="science">自然科學（國小自然、國中理化生物、高中物理／化學／生物／地科）</option>
+                <option value="social">社會（台灣與世界地理、歷史、家鄉文化、公民與社會）</option>
+                <option value="life">生活／資訊／綜合（低年級生活、健康安全、資訊科技、藝文）</option>
               </select>
               <div class="subject-chips" id="subjectChips" role="group" aria-label="快速切換科目">
                 <button type="button" class="subject-chip is-selected" data-subject="auto">✨ AI 自動判斷</button>
                 <button type="button" class="subject-chip" data-subject="math">數學</button>
-                <button type="button" class="subject-chip" data-subject="chinese">國語</button>
-                <button type="button" class="subject-chip" data-subject="english">英語</button>
-                <button type="button" class="subject-chip" data-subject="science">自然</button>
+                <button type="button" class="subject-chip" data-subject="chinese">國語／國文</button>
+                <button type="button" class="subject-chip" data-subject="english">英語／英文</button>
+                <button type="button" class="subject-chip" data-subject="science">自然／理化生</button>
                 <button type="button" class="subject-chip" data-subject="social">社會</button>
-                <button type="button" class="subject-chip" data-subject="life">生活／其他</button>
+                <button type="button" class="subject-chip" data-subject="life">生活／資訊</button>
               </div>
             </div>
           </div>
@@ -135,8 +135,8 @@
                 <circle cx="12" cy="13" r="4"></circle>
               </svg>
             </div>
-            <h3>上傳國小任一科目的題目照片或截圖</h3>
-            <p class="upload-hint">國語、數學、英語、自然、社會、生活通通支援！可選圖、拍照、拖曳或按 Ctrl+V 貼上</p>
+            <h3>上傳高三(含)以下任一科目的題目照片或截圖</h3>
+            <p class="upload-hint">國語／國文、數學、英文、自然（物理／化學／生物／地科）、社會、生活與資訊通通支援！可選圖、拍照、拖曳或按 Ctrl+V 貼上</p>
 
             <div class="upload-actions">
               <button type="button" id="pickFileBtn" class="btn btn-primary btn-lg">
@@ -350,7 +350,7 @@
               <span>2. 學生年級</span>
               <span class="form-label-hint">調整講解語氣與視覺難度</span>
             </div>
-            <div class="choice-grid" id="gradeGroup" role="radiogroup" aria-label="學生年級">
+            <div class="choice-grid cols-2" id="gradeGroup" role="radiogroup" aria-label="學生年級">
               <button type="button" class="choice-pill" data-group="grade" data-value="low" aria-pressed="false">
                 <span class="choice-pill-title">低年級（1–2年級）</span>
                 <span class="choice-pill-sub">全科皆附課本字右直排注音與語音朗讀，語氣超溫柔</span>
@@ -362,6 +362,10 @@
               <button type="button" class="choice-pill" data-group="grade" data-value="high" aria-pressed="false">
                 <span class="choice-pill-title">高年級（5–6年級）</span>
                 <span class="choice-pill-sub">邏輯拆解、心智圖、實驗與地圖動畫</span>
+              </button>
+              <button type="button" class="choice-pill" data-group="grade" data-value="highschool" aria-pressed="false">
+                <span class="choice-pill-title">高三(含)以下各科</span>
+                <span class="choice-pill-sub">適用國小至高中全科（國、英、數、物理／化學／生物／地科、社會、資訊）</span>
               </button>
             </div>
           </div>
@@ -573,16 +577,18 @@
 
           <!-- Action Buttons -->
           <div class="prompt-cta-bar">
-            <button type="button" id="copyPromptBtn" class="btn btn-cobalt btn-lg">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              一鍵複製全科圖解動畫 Prompt
+            <button type="button" id="launchGeminiBtn" class="btn btn-cobalt btn-lg btn-default-cta" aria-label="複製並前往 Gemini（內定選項）">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              複製並前往 Gemini ↗
+              <span class="default-cta-badge">內定</span>
             </button>
 
             <div class="ai-launch-row">
-              <button type="button" id="launchGeminiBtn" class="btn btn-secondary">
-                複製並前往 Gemini ↗
+              <button type="button" id="copyPromptBtn" class="btn btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                僅複製 Prompt
               </button>
-              <button type="button" id="launchChatgptBtn" class="btn btn-primary">
+              <button type="button" id="launchChatgptBtn" class="btn btn-secondary">
                 複製並前往 ChatGPT ↗
               </button>
             </div>
@@ -611,7 +617,7 @@
             <h3>使用 3 步驟（免費發揮最大動畫效果！）</h3>
             <ol class="guide-steps">
               <li>在左邊選擇科目（或保持「<strong>AI 自動判斷</strong>」），上傳並裁切題目後按<strong>「下載整理好的題目圖」</strong>。</li>
-              <li>按下上方<strong>「複製並前往 Gemini / ChatGPT」</strong>；使用 <strong>Gemini 免費版</strong> 時，記得點輸入框下方的 <strong>「+（或工具）→ Canvas」</strong>！</li>
+              <li>直接按下上方內定按鈕<strong>「複製並前往 Gemini ↗」</strong>（或改選 ChatGPT）；使用 <strong>Gemini 免費版</strong> 時，記得點輸入框下方的 <strong>「+（或工具）→ Canvas」</strong>！</li>
               <li>上傳（或貼上）題目圖片並按 <strong>Ctrl+V</strong> 送出 Prompt，AI 就會免費產出「不吃生圖額度、答對才解鎖下一關」的互動圖形動畫教材！</li>
             </ol>
           </div>

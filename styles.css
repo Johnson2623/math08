@@ -1620,6 +1620,25 @@ button {
   gap: 10px;
 }
 
+.btn-default-cta {
+  position: relative;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+}
+
+.default-cta-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  margin-left: 4px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
 .ai-launch-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
