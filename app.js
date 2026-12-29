@@ -323,6 +323,9 @@
     themeSwitcher: document.getElementById('themeSwitcher'),
     flowCueBar: document.getElementById('flowCueBar'),
     flowCueText: document.getElementById('flowCueText'),
+    mascotOwlBtn: document.getElementById('mascotOwlBtn'),
+    toolDemoHighlight: document.getElementById('toolDemoHighlight'),
+    toolDemoMask: document.getElementById('toolDemoMask'),
     flowSpeakBtn: document.getElementById('flowSpeakBtn'),
     welcomeVoiceBtn: document.getElementById('welcomeVoiceBtn'),
     autoVoiceCueBtn: document.getElementById('autoVoiceCueBtn'),
@@ -513,6 +516,68 @@
     return (clone.textContent || '').replace(/\s+/g, ' ').trim();
   }
 
+  function setVoicePlayingVisual(playing) {
+    if (dom.flowCueBar) {
+      dom.flowCueBar.classList.toggle('is-voice-playing', !!playing);
+    }
+  }
+
+  function hopMascot() {
+    if (!dom.mascotOwlBtn) return;
+    if (state.promptConfig.grade === 'highschool') return;
+    dom.mascotOwlBtn.classList.remove('is-hop');
+    void dom.mascotOwlBtn.offsetWidth;
+    dom.mascotOwlBtn.classList.add('is-hop');
+  }
+
+  // Non-blocking GPU star/confetti micro-celebration (pointer-events: none, auto-cleans in 820ms)
+  function triggerStarBurst(anchorEl, variant = 'gold') {
+    if (state.promptConfig.grade === 'highschool') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      const rect = anchorEl && typeof anchorEl.getBoundingClientRect === 'function'
+        ? anchorEl.getBoundingClientRect()
+        : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      const palettes = {
+        gold: ['⭐', '✨', '🌟', '🎉', '⭐', '✨', '🌟', '💫'],
+        amber: ['✨', '✂️', '⭐', '🧡', '✨', '🌟', '⭐', '💫'],
+        cobalt: ['🚀', '✨', '⭐', '💙', '🌟', '✨', '⭐', '💫'],
+      };
+      const icons = palettes[variant] || palettes.gold;
+
+      const layer = document.createElement('div');
+      layer.className = 'star-burst-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.style.left = `${Math.round(cx)}px`;
+      layer.style.top = `${Math.round(cy)}px`;
+
+      icons.forEach((glyph, idx) => {
+        const angle = (Math.PI * 2 * idx) / icons.length + (Math.random() * 0.35 - 0.17);
+        const dist = 36 + Math.random() * 34;
+        const tx = Math.round(Math.cos(angle) * dist);
+        const ty = Math.round(Math.sin(angle) * dist - 14);
+        const rot = Math.round((Math.random() - 0.5) * 90);
+        const span = document.createElement('span');
+        span.className = 'star-particle';
+        span.textContent = glyph;
+        span.style.setProperty('--tx', `${tx}px`);
+        span.style.setProperty('--ty', `${ty}px`);
+        span.style.setProperty('--rot', `${rot}deg`);
+        layer.appendChild(span);
+      });
+
+      document.body.appendChild(layer);
+      setTimeout(() => {
+        if (layer.parentNode) layer.parentNode.removeChild(layer);
+      }, 820);
+    } catch (_) {
+      // Never disrupt user actions if celebration animation fails
+    }
+  }
+
   function stopSpeaking() {
     if (state.activeAudio) {
       try {
@@ -531,6 +596,7 @@
       }
     }
     state.speakingTarget = null;
+    setVoicePlayingVisual(false);
     if (dom.flowSpeakBtn) {
       dom.flowSpeakBtn.classList.remove('is-speaking');
       setUiText(dom.flowSpeakBtn, '🔊 大姊姊念給我聽');
@@ -595,6 +661,7 @@
       const audio = new Audio(src);
       state.activeAudio = audio;
       state.speakingTarget = targetKey || clipId;
+      setVoicePlayingVisual(true);
       if (btnEl) {
         btnEl.classList.add('is-speaking');
         setUiText(btnEl, '⏹️ 停止朗讀');
@@ -604,6 +671,7 @@
         if (state.activeAudio === audio) {
           state.activeAudio = null;
           state.speakingTarget = null;
+          setVoicePlayingVisual(false);
         }
         if (btnEl) {
           btnEl.classList.remove('is-speaking');
@@ -648,10 +716,12 @@
       const audio = new Audio(src);
       state.activeAudio = audio;
       state.speakingTarget = clipId;
+      setVoicePlayingVisual(true);
       audio.addEventListener('ended', () => {
         if (state.activeAudio === audio) {
           state.activeAudio = null;
           state.speakingTarget = null;
+          setVoicePlayingVisual(false);
         }
       });
       const p = audio.play();
@@ -660,6 +730,7 @@
           if (state.activeAudio === audio) {
             state.activeAudio = null;
             state.speakingTarget = null;
+            setVoicePlayingVisual(false);
           }
         });
       }
@@ -738,6 +809,7 @@
   };
 
   function updateStepper(stage) {
+    const prevStage = state.currentStage;
     state.currentStage = stage;
     const items = [dom.stepNav1, dom.stepNav2, dom.stepNav3];
     items.forEach((el, idx) => {
@@ -769,6 +841,15 @@
     }
     if (dom.promptPanel) {
       dom.promptPanel.classList.toggle('is-focus-stage', stage === 3);
+    }
+
+    // Single-focus gentle breathing glow on the 1 next recommended button
+    if (dom.pickFileBtn) dom.pickFileBtn.classList.toggle('is-next-focus', stage === 1);
+    if (dom.downloadImageBtn) dom.downloadImageBtn.classList.toggle('is-next-focus', stage === 2);
+    if (dom.launchGeminiBtn) dom.launchGeminiBtn.classList.toggle('is-next-focus', stage === 3);
+
+    if (stage !== prevStage) {
+      hopMascot();
     }
   }
 
@@ -1385,6 +1466,8 @@
     dom.drawSubbar.classList.toggle('is-hidden', !isDraw);
     dom.drawSubbar.classList.toggle('is-highlight-tint', tool === 'highlight');
     dom.drawSubbar.classList.toggle('is-mask-tint', tool === 'mask');
+    if (dom.toolDemoHighlight) dom.toolDemoHighlight.classList.toggle('is-hidden', tool !== 'highlight');
+    if (dom.toolDemoMask) dom.toolDemoMask.classList.toggle('is-hidden', tool !== 'mask');
     dom.editorCanvas.classList.toggle('cursor-draw', isDraw);
 
     if (tool === 'crop') {
@@ -1501,6 +1584,8 @@
       dom.nextCropBar.classList.remove('is-hidden');
     }
     showToast(`已完成第 ${state.cropCount} 題裁切！下載或存進錯題本後，可一鍵繼續裁下一題`);
+    triggerStarBurst(dom.nextCropBar || dom.downloadImageBtn, 'amber');
+    hopMascot();
     playEncourageCue('cue_crop_done');
   }
 
@@ -2024,6 +2109,7 @@
 
   function syncPromptControlsToState() {
     const cfg = state.promptConfig;
+    document.documentElement.dataset.grade = cfg.grade || 'mid';
     dom.subjectSelect.value = cfg.subject;
     dom.subjectChips.querySelectorAll('.subject-chip').forEach((chip) => {
       const selected = chip.dataset.subject === cfg.subject;
@@ -2463,9 +2549,17 @@
       masterBtn.addEventListener('click', async () => {
         item.mastered = !item.mastered;
         await dbPutMistake(item);
+        if (item.mastered) {
+          triggerStarBurst(masterBtn, 'gold');
+          if (dom.notebookRankBadge) {
+            dom.notebookRankBadge.classList.remove('is-celebrate');
+            void dom.notebookRankBadge.offsetWidth;
+            dom.notebookRankBadge.classList.add('is-celebrate');
+          }
+          playEncourageCue('cue_mastered_star');
+        }
         renderNotebook();
         showToast(item.mastered ? '⭐ 太棒了！獲得一顆學習星星！' : '已改回待複習狀態');
-        if (item.mastered) playEncourageCue('cue_mastered_star');
       });
 
       const reloadBtn = document.createElement('button');
@@ -2476,7 +2570,7 @@
         if (item.subject && SUBJECT_CATALOG[item.subject]) {
           state.promptConfig.subject = item.subject;
         }
-        if (item.grade && ['low', 'mid', 'high'].includes(item.grade)) {
+        if (item.grade && ['low', 'mid', 'high', 'highschool'].includes(item.grade)) {
           state.promptConfig.grade = item.grade;
         }
         state.promptConfig.confusedPart = item.confusedPart || '';
@@ -2544,6 +2638,8 @@
     state.mistakes.unshift(entry);
     await dbPutMistake(entry);
     updateNotebookBadge();
+    triggerStarBurst(dom.saveMistakeBtn, 'gold');
+    hopMascot();
     playEncourageCue('cue_saved_mistake');
     showToast(`📓 已存進本機錯題本！目前共收藏 ${state.mistakes.length} 題`);
   }
@@ -2655,6 +2751,8 @@
       document.execCommand('copy');
     }
     updateStepper(3);
+    triggerStarBurst(dom.launchGeminiBtn || dom.copyPromptBtn, 'cobalt');
+    hopMascot();
     playEncourageCue('cue_copied_prompt');
     showToast('已複製全科圖解動畫 Prompt！');
   }
@@ -2833,7 +2931,13 @@
       });
     }
 
-    // Embedded Gemini 3.8 Flash TTS ("溫柔親切的大姊姊") Voice Guide Buttons
+    // Embedded Gemini 3.8 Flash TTS ("溫柔親切的大姊姊") Voice Guide Buttons & Owl Mascot
+    if (dom.mascotOwlBtn) {
+      dom.mascotOwlBtn.addEventListener('click', () => {
+        hopMascot();
+        if (dom.flowSpeakBtn) dom.flowSpeakBtn.click();
+      });
+    }
     if (dom.flowSpeakBtn) {
       dom.flowSpeakBtn.addEventListener('click', () => {
         const msg = STAGE_GUIDANCE[state.currentStage] || STAGE_GUIDANCE[1];

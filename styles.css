@@ -2646,4 +2646,354 @@ html[data-zhuyin="on"] .speak-pill-btn {
   padding: 4px 8px;
 }
 
+/* ==========================================================================
+   Visual Delight & Comprehension Micro-Animations (60fps GPU-only, non-blocking)
+   1. Interactive Owl Study Companion ("小圖")
+   2. 3-Step Upload Storyboard Micro-Animations
+   3. Non-Blocking Star/Confetti Celebration Bursts
+   4. Mini Animated Tool Demos + Single-Focus Gentle Breathing Glow
+   ========================================================================== */
+
+/* 1. Interactive SVG Owl Companion */
+.mascot-owl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin-right: 2px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(27, 122, 110, 0.28);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.mascot-owl-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  border-color: currentColor;
+  box-shadow: var(--shadow-md);
+}
+
+.mascot-owl-btn.is-hop {
+  animation: owlHop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascot-owl-svg {
+  display: block;
+  overflow: visible;
+}
+
+.owl-body-group {
+  transform-origin: 30px 42px;
+  animation: owlBreathe 3.6s ease-in-out infinite;
+}
+
+.owl-eyes {
+  transform-origin: 30px 28px;
+  animation: owlBlink 4.8s ease-in-out infinite;
+}
+
+.owl-wave {
+  opacity: 0;
+  transform-origin: 54px 30px;
+}
+
+.flow-cue-bar.is-voice-playing .owl-body-group {
+  animation: owlSpeakBob 0.52s ease-in-out infinite;
+}
+
+.flow-cue-bar.is-voice-playing .owl-wave-1 {
+  animation: owlWavePulse 1.1s ease-out infinite;
+}
+
+.flow-cue-bar.is-voice-playing .owl-wave-2 {
+  animation: owlWavePulse 1.1s ease-out 0.25s infinite;
+}
+
+.owl-prop {
+  display: none;
+}
+
+.flow-cue-bar[data-stage="1"] .owl-prop-1,
+.flow-cue-bar[data-stage="2"] .owl-prop-2,
+.flow-cue-bar[data-stage="3"] .owl-prop-3 {
+  display: inline;
+}
+
+@keyframes owlBreathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-1.6px) scaleY(1.02); }
+}
+
+@keyframes owlBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
+
+@keyframes owlSpeakBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-2px) rotate(-2.5deg); }
+  75% { transform: translateY(-1.5px) rotate(2.5deg); }
+}
+
+@keyframes owlWavePulse {
+  0% { opacity: 0; transform: scale(0.8); }
+  35% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+
+@keyframes owlHop {
+  0% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-7px) scale(1.08); }
+  75% { transform: translateY(1px) scale(0.97); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* 2. 3-Step Upload Storyboard Micro-Animations */
+.upload-storyboard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 14px;
+  flex-wrap: wrap;
+}
+
+.sb-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px 7px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-soft);
+  box-shadow: var(--shadow-sm);
+  min-width: 98px;
+}
+
+.sb-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.sb-step-1 .sb-title { color: var(--step-1); }
+.sb-step-2 .sb-title { color: var(--step-2); }
+.sb-step-3 .sb-title { color: var(--step-3); }
+
+.sb-arrow {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  animation: sbArrowNudge 2.2s ease-in-out infinite;
+}
+
+.sb-flash {
+  transform-origin: 65px 23px;
+  animation: sbFlash 2.6s ease-in-out infinite;
+}
+
+.sb-crop-rect {
+  transform-origin: 43px 31.5px;
+  animation: sbCropZoom 2.8s ease-in-out infinite;
+}
+
+.sb-bar {
+  transform-origin: bottom;
+}
+
+.sb-bar-1 { animation: sbBarRise 2.8s ease-in-out infinite; }
+.sb-bar-2 { animation: sbBarRise 2.8s ease-in-out 0.2s infinite; }
+.sb-bar-3 { animation: sbBarRise 2.8s ease-in-out 0.4s infinite; }
+
+.sb-spark {
+  transform-origin: 69px 19px;
+  animation: sbSparkle 2.4s ease-in-out infinite;
+}
+
+@keyframes sbArrowNudge {
+  0%, 100% { transform: translateX(0); opacity: 0.55; }
+  50% { transform: translateX(3px); opacity: 1; }
+}
+
+@keyframes sbFlash {
+  0%, 60%, 100% { opacity: 0.35; transform: scale(0.85); }
+  75% { opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes sbCropZoom {
+  0%, 100% { transform: scale(1.06); opacity: 0.75; }
+  50% { transform: scale(0.95); opacity: 1; }
+}
+
+@keyframes sbBarRise {
+  0%, 100% { transform: scaleY(0.86); }
+  50% { transform: scaleY(1.05); }
+}
+
+@keyframes sbSparkle {
+  0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.6; }
+  50% { transform: scale(1.18) rotate(22deg); opacity: 1; }
+}
+
+/* 3. Mini Animated Tool Demos in Subbars */
+.subbar-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tool-mini-demo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.tool-mini-demo.is-hidden {
+  display: none;
+}
+
+.demo-crop-box {
+  transform-origin: 18px 18px;
+  animation: sbCropZoom 2.2s ease-in-out infinite;
+}
+
+.demo-red-loop {
+  animation: demoRedDraw 2.2s ease-in-out infinite;
+}
+
+.demo-white-sweep {
+  transform-origin: left center;
+  animation: demoWhiteErase 2.2s ease-in-out infinite;
+}
+
+@keyframes demoRedDraw {
+  0% { stroke-dashoffset: 60; opacity: 0.4; }
+  55%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.4; }
+}
+
+@keyframes demoWhiteErase {
+  0% { transform: scaleX(0.15); opacity: 0.5; }
+  60%, 88% { transform: scaleX(1); opacity: 0.96; }
+  100% { transform: scaleX(0.15); opacity: 0.5; }
+}
+
+/* 4. Non-Blocking Star & Confetti Micro-Celebration Burst (pointer-events: none) */
+.star-burst-layer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.star-particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 15px;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: starBurstFly 0.76s cubic-bezier(0.18, 0.89, 0.32, 1.15) forwards;
+}
+
+@keyframes starBurstFly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.45) rotate(0deg);
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.1) rotate(var(--rot));
+  }
+}
+
+.notebook-rank-badge.is-celebrate {
+  animation: rankGlowPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes rankGlowPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.14); box-shadow: 0 0 0 6px rgba(212, 122, 18, 0.25); }
+  100% { transform: scale(1); box-shadow: none; }
+}
+
+/* 5. Single-Focus Gentle Breathing Glow (Guides eyes to the 1 next action) */
+.btn.is-next-focus {
+  animation: nextActionPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes nextActionPulse {
+  0%, 100% {
+    box-shadow: 0 2px 10px rgba(37, 99, 168, 0.16), 0 0 0 0 rgba(27, 122, 110, 0.28);
+  }
+  50% {
+    box-shadow: 0 6px 18px rgba(37, 99, 168, 0.26), 0 0 0 6px rgba(27, 122, 110, 0);
+  }
+}
+
+.btn-amber.is-next-focus {
+  animation: nextAmberPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes nextAmberPulse {
+  0%, 100% {
+    box-shadow: 0 2px 10px rgba(212, 122, 18, 0.2), 0 0 0 0 rgba(212, 122, 18, 0.34);
+  }
+  50% {
+    box-shadow: 0 6px 18px rgba(212, 122, 18, 0.3), 0 0 0 6px rgba(212, 122, 18, 0);
+  }
+}
+
+.btn-cobalt.is-next-focus {
+  animation: nextCobaltPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes nextCobaltPulse {
+  0%, 100% {
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.26), 0 0 0 0 rgba(37, 99, 235, 0.36);
+  }
+  50% {
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.34), 0 0 0 7px rgba(37, 99, 235, 0);
+  }
+}
+
+/* High-School Calm Mode: Clean, minimal animations without playful bouncing */
+html[data-grade="highschool"] .owl-body-group,
+html[data-grade="highschool"] .sb-arrow,
+html[data-grade="highschool"] .btn.is-next-focus {
+  animation: none;
+}
+
+/* Respect OS Accessibility Reduced-Motion Setting */
+@media (prefers-reduced-motion: reduce) {
+  .owl-body-group,
+  .owl-eyes,
+  .owl-wave,
+  .sb-arrow,
+  .sb-flash,
+  .sb-crop-rect,
+  .sb-bar,
+  .sb-spark,
+  .demo-crop-box,
+  .demo-red-loop,
+  .demo-white-sweep,
+  .star-particle,
+  .btn.is-next-focus {
+    animation: none !important;
+  }
+}
+
+
 
