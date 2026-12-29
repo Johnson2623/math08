@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T14:17:00.283Z",
+  "generatedAt": "2026-12-29T05:08:26.701Z",
   "persona": "溫柔親切的台灣國小大姊姊家教老師",
   "voice": "Aoede",
   "clips": {
@@ -18,6 +18,21 @@
     "cue_crop_done": "audio/cue_crop_done.mp3",
     "cue_saved_mistake": "audio/cue_saved_mistake.mp3",
     "cue_mastered_star": "audio/cue_mastered_star.mp3",
-    "cue_copied_prompt": "audio/cue_copied_prompt.mp3"
+    "cue_copied_prompt": "audio/cue_copied_prompt.mp3",
+    "guide_gemini_canvas": "audio/guide_gemini_canvas.mp3",
+    "help_anim_mode": "audio/help_anim_mode.mp3",
+    "help_knowledge": "audio/help_knowledge.mp3",
+    "help_inquiry": "audio/help_inquiry.mp3",
+    "help_rescue": "audio/help_rescue.mp3",
+    "tool_crop": "audio/tool_crop.mp3",
+    "tool_highlight": "audio/tool_highlight.mp3",
+    "tool_mask": "audio/tool_mask.mp3",
+    "sample_math": "audio/sample_math.mp3",
+    "sample_science": "audio/sample_science.mp3",
+    "sample_chinese": "audio/sample_chinese.mp3",
+    "sample_english": "audio/sample_english.mp3",
+    "help_notebook": "audio/help_notebook.mp3",
+    "cue_rank_up": "audio/cue_rank_up.mp3",
+    "help_math_words": "audio/help_math_words.mp3"
   }
 }

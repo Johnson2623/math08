@@ -46,6 +46,9 @@
         <button type="button" id="openNotebookBtn" class="btn btn-sm notebook-trigger-btn" aria-haspopup="dialog" title="開啟本機我的錯題本與學習星星">
           📓 錯題本 <span id="notebookCountBadge" class="notebook-count-badge" data-no-zhuyin="true">0</span>
         </button>
+        <button type="button" id="openMathWordsBtn" class="btn btn-sm math-words-trigger-btn" aria-haspopup="dialog" title="開啟 1–6 年級「看懂數學的話」72 單元互動圖解詞典">
+          📘 看懂數學的話
+        </button>
         <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="護眼色彩模式">
           <button type="button" class="theme-btn is-active" data-theme-val="warm" aria-pressed="true" title="溫暖紙本護眼配色">☀️ 紙本</button>
           <button type="button" class="theme-btn" data-theme-val="mint" aria-pressed="false" title="低疲勞護眼薄荷配色">🌿 護眼</button>
@@ -281,6 +284,7 @@
                 <span class="subbar-tip">拖曳橘色圓點調整裁切範圍，只留下要問的那一題</span>
               </div>
               <div class="subbar-controls">
+                <button type="button" class="mini-voice-btn" data-voice-clip="tool_crop" data-voice-label="🔊 怎麼用" title="聽大姊姊教你怎麼裁切題目">🔊 怎麼用</button>
                 <button type="button" id="applyCropBtn" class="btn btn-amber btn-sm">確認裁切</button>
                 <button type="button" id="cancelCropBtn" class="btn btn-secondary btn-sm">取消</button>
               </div>
@@ -302,6 +306,7 @@
                 <span id="drawTipText" class="subbar-tip">在圖片上直接畫出重點或圈選題目</span>
               </div>
               <div class="subbar-controls">
+                <button type="button" id="drawToolVoiceBtn" class="mini-voice-btn" data-voice-clip="tool_highlight" data-voice-label="🔊 怎麼用" title="聽大姊姊教你用紅筆圈題或白筆遮答案">🔊 怎麼用</button>
                 <label class="slider-inline">
                   筆刷粗細
                   <input type="range" id="brushSizeInput" min="6" max="44" value="18" />
@@ -386,7 +391,7 @@
             <div class="editor-footer">
               <span id="imageMeta" class="image-meta">尚未載入圖片</span>
               <div class="export-actions">
-                <button type="button" id="readSampleBtn" class="btn btn-secondary is-hidden" title="聽 Gemini 大姊姊真人語音朗讀這題低年級範例">
+                <button type="button" id="readSampleBtn" class="btn btn-secondary is-hidden" title="聽 Gemini 大姊姊真人語音朗讀這題範例題">
                   🔊 聽大姊姊讀題
                 </button>
                 <button type="button" id="saveMistakeBtn" class="btn btn-secondary" title="將整理好的題目圖與不懂處存進本機錯題本（完全不上傳雲端）">
@@ -516,7 +521,10 @@
           <div class="form-section">
             <div class="form-label">
               <span>5. 免費互動動畫呈現方式</span>
-              <span class="form-label-hint">純 SVG＋JS 動畫，不消耗 AI 生圖額度</span>
+              <div class="form-label-actions">
+                <span class="form-label-hint">純 SVG＋JS 動畫，不消耗 AI 生圖額度</span>
+                <button type="button" class="mini-voice-btn" data-voice-clip="help_anim_mode" data-voice-label="🔊 差在哪？" title="聽大姊姊講解兩種動畫模式的差別">🔊 差在哪？</button>
+              </div>
             </div>
             <div class="choice-grid cols-2" id="animModeGroup" role="radiogroup" aria-label="免費互動動畫呈現方式">
               <button type="button" class="choice-pill is-selected" data-group="animMode" data-value="steplock" aria-pressed="true">
@@ -592,9 +600,21 @@
           <div class="form-section">
             <div class="form-label">
               <span>6. 知識急救站（點選看動畫、不打亂主線）</span>
-              <span class="form-label-hint">可多選，全程用新範例不暴雷原題</span>
+              <div class="form-label-actions">
+                <span class="form-label-hint">可多選，全程用新範例不暴雷原題</span>
+                <button type="button" class="mini-voice-btn" data-voice-clip="help_knowledge" data-voice-label="🔊 怎麼選？" title="聽大姊姊教你挑選知識急救站項目">🔊 怎麼選？</button>
+              </div>
             </div>
             <div class="knowledge-box">
+              <div class="math-words-inline-bar">
+                <div class="math-words-inline-left">
+                  <button type="button" id="openMathWordsInlineBtn" class="math-words-inline-btn" title="免等 AI！直接用離線互動動畫看懂 1–6 年級 72 個數學詞語">
+                    📘 打開「看懂數學的話」（72 單元動畫詞典）
+                  </button>
+                  <span class="math-words-inline-desc">看不懂題目裡的數學詞？先玩 1–6 年級離線圖解，查完可一鍵帶回問 Gemini！</span>
+                </div>
+                <button type="button" class="mini-voice-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽大姊姊介紹怎麼用「看懂數學的話」圖解詞典">🔊 詞典怎麼用</button>
+              </div>
               <div class="knowledge-chips" id="knowledgeChips" role="group" aria-label="知識急救站可點選項目">
                 <button type="button" class="knowledge-chip is-selected" data-knowledge="prereq" aria-pressed="true">
                   <span class="knowledge-chip-check">✓</span> 先修觀念動畫
@@ -623,16 +643,27 @@
           <div class="form-section">
             <div class="form-label">
               <span>7. 💬 哪裡不懂？最想知道什麼？（選填）</span>
-              <button type="button" id="clearInquiryBtn" class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:0.75rem;">清空欄位</button>
+              <div class="form-label-actions">
+                <button type="button" class="mini-voice-btn" data-voice-clip="help_inquiry" data-voice-label="🔊 教你怎麼說" title="聽大姊姊引導你怎麼表達卡住的地方">🔊 教你怎麼說</button>
+                <button type="button" id="clearInquiryBtn" class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:0.75rem;">清空欄位</button>
+              </div>
             </div>
 
             <div class="student-inquiry-box">
+              <div id="linkedMathWordPill" class="linked-mathword-pill is-hidden" role="status" aria-live="polite">
+                <div class="linked-mathword-text">
+                  <strong id="linkedMathWordTitle">📘 已連結數學圖解</strong>
+                  <span id="linkedMathWordMiscon" class="linked-mathword-miscon"></span>
+                </div>
+                <button type="button" id="clearLinkedMathWordBtn" class="linked-mathword-clear" title="移除已連結的數學詞語與迷思提醒">✕ 移除</button>
+              </div>
+
               <div class="inquiry-field">
                 <div class="inquiry-label is-confused">
                   <label for="confusedPartInput">🤔 我哪裡看不懂／卡住了？</label>
                   <button type="button" id="voiceConfusedBtn" class="voice-btn" data-voice-target="confused" title="使用麥克風直接說出不懂的地方">🎤 用說的</button>
                 </div>
-                <textarea id="confusedPartInput" class="inquiry-textarea is-confused" rows="2" placeholder="例如：看不懂題目裡「剩下」的意思、不知道為什麼要乘起來、分不清楚這兩個選項..."></textarea>
+                <textarea id="confusedPartInput" class="inquiry-textarea is-confused" rows="2" placeholder="例如：看不懂題目裡「剩下」「餘數」「通分」的意思、不知道為什麼要乘起來、分不清楚這兩個選項..."></textarea>
                 <div class="quick-tags" aria-label="快速填入不懂的地方">
                   <button type="button" class="quick-tag" data-target="confused" data-phrase="我看不懂題目在問什麼。">+ 看不懂題意</button>
                   <button type="button" class="quick-tag" data-target="confused" data-phrase="我不知道第一步該怎麼開始。">+ 不知第一步怎麼做</button>
@@ -653,6 +684,15 @@
                   <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想弄懂這題背後用到的課本觀念或名詞。">+ 弄懂背後觀念</button>
                   <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="請用更簡單白話的說法，字不要太多。">+ 更白話字少一點</button>
                 </div>
+              </div>
+
+              <!-- Smart 72-Unit Math-Words Instant Recommendation Chips -->
+              <div id="mathWordsSmartBox" class="math-words-smart-box is-hidden" aria-label="推薦的看懂數學的話互動動畫">
+                <div class="math-words-smart-head">
+                  <span id="mathWordsSmartLabel">✨ 相關數學圖解動畫（點一下直接玩）：</span>
+                  <button type="button" id="openMathWordsSmartMoreBtn" class="mini-voice-btn" title="瀏覽全部 1–6 年級 72 個數學圖解單元">📘 瀏覽全部 72 單元</button>
+                </div>
+                <div id="mathWordsSmartChips" class="math-words-smart-chips"></div>
               </div>
             </div>
           </div>
@@ -695,6 +735,7 @@
           <div class="rescue-box" aria-label="解題中途救火快捷句">
             <div class="rescue-head">
               <span>🛟 Canvas 沒顯示圖形或 AI 講太快？點一下複製救火句直接貼給 AI：</span>
+              <button type="button" class="mini-voice-btn" data-voice-clip="help_rescue" data-voice-label="🔊 什麼時候按？" title="聽大姊姊說明什麼時候要按救火按鈕">🔊 什麼時候按？</button>
             </div>
             <div class="rescue-chips">
               <button type="button" class="rescue-chip" data-rescue="你剛才只口頭說「已經在右邊準備好」，但實際上沒有輸出任何 HTML 程式碼，所以右側 Canvas 沒有出現圖形！請現在立刻在回覆中「實際輸出」一個完整可執行的 ```html 程式碼區塊（以 <!DOCTYPE html> 開頭、</html> 結尾，千萬不要做成 Markdown 純文字文件，也不連任何外部 CDN），把第 1 關的彩色圖解直接靜態寫在 <svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 640 340&quot; width=&quot;640&quot; height=&quot;340&quot; style=&quot;display:block;width:100%;max-width:640px;height:auto;min-height:260px;background:#fff;border-radius:12px;&quot;> 標籤裡（嚴禁使用 document.createElement 建立 SVG），搭配 CSS @keyframes 與互動按鈕，讓我現在就能點「預覽（Preview）」看到彩色圖形！">🖼️ Canvas 沒顯示圖形！立刻修復</button>
@@ -711,7 +752,10 @@
 
           <!-- 3-Step Kid-Friendly Guide -->
           <div class="guide-strip">
-            <h3>使用 3 步驟（免費 Gemini Canvas 必顯示圖形秘訣！）</h3>
+            <div class="guide-strip-head">
+              <h3>使用 3 步驟（免費 Gemini Canvas 必顯示圖形秘訣！）</h3>
+              <button type="button" class="mini-voice-btn is-guide-voice" data-voice-clip="guide_gemini_canvas" data-voice-label="🔊 大姊姊帶你貼到 Gemini" title="聽大姊姊一步步念出怎麼貼到 Gemini 並開啟 Canvas">🔊 大姊姊帶你貼到 Gemini</button>
+            </div>
             <ol class="guide-steps">
               <li>在左邊選擇科目（或保持「<strong>AI 自動判斷</strong>」），上傳並裁切題目後按<strong>「下載整理好的題目圖」</strong>。</li>
               <li>直接按下上方內定按鈕<strong>「複製並前往 Gemini ↗」</strong>；在 Gemini 輸入框下方務必開啟 <strong>「工具 → Canvas」</strong>，貼上圖片與 Prompt 送出！</li>
@@ -846,8 +890,12 @@
               <p>預設使用「⚡ 精簡高命中」Prompt 強制輸出靜態 <code>&lt;svg&gt;</code> ＋ CSS 動畫 4 關卡（找線索 → 找方法 → 動手推理 → 驗算慶祝），答對本關才解鎖下一關；付費／進階模型也可切為「🛡️ 完整旗艦」。</p>
             </div>
             <div class="manual-card">
-              <strong>🎧 內建 16 段 Gemini「溫柔親切大姊姊」真人語音</strong>
-              <p>語音已預先錄製並內嵌於程式中（免 API Key、離線即時播放）：頂部提供「🎧 歡迎導覽」、「🔊 大姊姊念給我聽」、「🔔 語音鼓勵：開／關」，低年級範例題附「🔊 聽大姊姊讀題」，手冊各頁亦可按右上角朗讀！</p>
+              <strong>🎧 內建 31 段 Gemini「溫柔親切大姊姊」真人語音</strong>
+              <p>語音已預先錄製並內嵌於程式中（免 API Key、離線即時播放）：頂部有「🎧 歡迎導覽」、「🔊 大姊姊念給我聽」（點小貓頭鷹也可直接念！），左欄裁切／紅筆／白筆附「🔊 怎麼用」且 6 題全科範例皆支援「🔊 聽大姊姊讀題」，右欄各欄位、數學詞典、貼到 Gemini 教學與錯題本皆有專屬語音按鈕，升級稱號還會播放歡呼語音！</p>
+            </div>
+            <div class="manual-card">
+              <strong>📘 看懂數學的話（1–6 年級 72 單元離線動畫詞典）</strong>
+              <p>點頂部「📘 看懂數學的話」或在第 7 區輸入「餘數、通分、速率」等數學詞，點浮現的智慧晶片直接玩離線圖解；看懂後按底部黃色按鈕，把詞語與 108 課綱迷思檢核點一鍵帶回問 Gemini！</p>
             </div>
             <div class="manual-card">
               <strong>ㄅㄆㄇ 課本字右直排注音 ＋ 🧸 低年級簡易模式</strong>
@@ -881,8 +929,8 @@
               <p>直接點 Prompt 下方的「🛟 救火快捷句」（例如「講太快！拆更小步＋畫圖」、「別暴雷！換簡單數字示範」、「字太多！3 句白話重說」），一鍵複製貼到對話框立刻拉回節奏。</p>
             </div>
             <div class="manual-faq-item">
-              <strong>Q4：照片、錯題本與內建語音安全嗎？會消耗 API 費用嗎？</strong>
-              <p>完全安全且免費！本 App 為 100% 純前端靜態網頁，圖片修圖、本機錯題本與 16 段內嵌大姊姊 MP3 語音全部在本機執行，程式內不含任何 API Key 也不會上傳資料至開發者伺服器。</p>
+              <strong>Q4：照片、錯題本、數學詞典與內建語音安全嗎？會消耗 API 費用嗎？</strong>
+              <p>完全安全且免費！本 App 為 100% 純前端靜態網頁，圖片修圖、本機錯題本、72 單元離線「看懂數學的話」與 31 段內嵌大姊姊 MP3 語音全部在本機執行，程式內不含任何 API Key 也不會上傳資料至開發者伺服器。</p>
             </div>
             <div class="manual-faq-item">
               <strong>👨‍👩‍👧 老師／家長班級預設連結用法</strong>
@@ -908,7 +956,10 @@
     <div class="modal-card manual-modal-card notebook-modal-card">
       <div class="modal-head">
         <h3 id="notebookModalTitle">📓 我的錯題本與學習星星（100% 本機保存）</h3>
-        <button type="button" id="closeNotebookBtn" class="btn btn-ghost btn-sm" aria-label="關閉錯題本">✕ 關閉</button>
+        <div class="modal-head-actions">
+          <button type="button" class="speak-pill-btn" data-voice-clip="help_notebook" data-voice-label="🔊 錯題本怎麼用" title="聽大姊姊介紹怎麼用錯題本與集星星">🔊 錯題本怎麼用</button>
+          <button type="button" id="closeNotebookBtn" class="btn btn-ghost btn-sm" aria-label="關閉錯題本">✕ 關閉</button>
+        </div>
       </div>
 
       <div class="notebook-banner">
@@ -952,10 +1003,31 @@
     </div>
   </div>
 
+  <!-- Math-Words (看懂數學的話 1-6 年級 72 單元圖解詞典) Embedded Drawer Modal -->
+  <div id="mathWordsModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="mathWordsModalTitle">
+    <div class="modal-card math-words-modal-card">
+      <div class="math-words-modal-head">
+        <div class="math-words-modal-title">
+          <h3 id="mathWordsModalTitle">📘 看懂數學的話｜1–6 年級 72 單元互動圖解詞典</h3>
+          <span class="math-words-modal-sub">玩完互動動畫看懂詞語後，按底部黃色按鈕即可把「詞語＋常見迷思」一鍵帶回主畫面配考卷問 Gemini！</span>
+        </div>
+        <div class="modal-head-actions">
+          <button type="button" class="speak-pill-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽大姊姊介紹怎麼用這本數學詞典">🔊 詞典怎麼用</button>
+          <a href="math-words.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="在新分頁全螢幕開啟獨立版看懂數學的話">↗ 新分頁開啟</a>
+          <button type="button" id="closeMathWordsBtn" class="btn btn-ghost btn-sm" aria-label="關閉數學詞典">✕</button>
+        </div>
+      </div>
+      <div class="math-words-iframe-wrap">
+        <iframe id="mathWordsFrame" class="math-words-iframe" title="看懂數學的話 1–6 年級互動圖解詞典"></iframe>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Feedback -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="zhuyin.js"></script>
+  <script src="math-words-index.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

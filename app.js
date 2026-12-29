@@ -189,7 +189,11 @@
       knowledgeItems: ['prereq', 'formula', 'glossary', 'warmup'],
       confusedPart: '',
       wantToKnow: '',
+      linkedMathWord: null,
     },
+    mathWordsFrameLoaded: false,
+    mathWordsFrameReady: false,
+    mathWordsPendingSync: null,
     userEditedPrompt: false,
   };
 
@@ -318,6 +322,20 @@
     notebookEmptyState: document.getElementById('notebookEmptyState'),
     notebookGrid: document.getElementById('notebookGrid'),
 
+    openMathWordsBtn: document.getElementById('openMathWordsBtn'),
+    openMathWordsInlineBtn: document.getElementById('openMathWordsInlineBtn'),
+    openMathWordsSmartMoreBtn: document.getElementById('openMathWordsSmartMoreBtn'),
+    mathWordsModal: document.getElementById('mathWordsModal'),
+    closeMathWordsBtn: document.getElementById('closeMathWordsBtn'),
+    mathWordsFrame: document.getElementById('mathWordsFrame'),
+    mathWordsSmartBox: document.getElementById('mathWordsSmartBox'),
+    mathWordsSmartLabel: document.getElementById('mathWordsSmartLabel'),
+    mathWordsSmartChips: document.getElementById('mathWordsSmartChips'),
+    linkedMathWordPill: document.getElementById('linkedMathWordPill'),
+    linkedMathWordTitle: document.getElementById('linkedMathWordTitle'),
+    linkedMathWordMiscon: document.getElementById('linkedMathWordMiscon'),
+    clearLinkedMathWordBtn: document.getElementById('clearLinkedMathWordBtn'),
+
     zhuyinToggleBtn: document.getElementById('zhuyinToggleBtn'),
     zhuyinToggleBadge: document.getElementById('zhuyinToggleBadge'),
     themeSwitcher: document.getElementById('themeSwitcher'),
@@ -326,6 +344,7 @@
     mascotOwlBtn: document.getElementById('mascotOwlBtn'),
     toolDemoHighlight: document.getElementById('toolDemoHighlight'),
     toolDemoMask: document.getElementById('toolDemoMask'),
+    drawToolVoiceBtn: document.getElementById('drawToolVoiceBtn'),
     flowSpeakBtn: document.getElementById('flowSpeakBtn'),
     welcomeVoiceBtn: document.getElementById('welcomeVoiceBtn'),
     autoVoiceCueBtn: document.getElementById('autoVoiceCueBtn'),
@@ -343,7 +362,7 @@
   const AUTO_CUE_STORAGE_KEY = 'elem_tutor_auto_voice_cues_v1';
   const NOTEBOOK_FALLBACK_KEY = 'elem_tutor_mistakes_fallback_v1';
 
-  // Embedded Gemini 3.8 Flash TTS ("溫柔親切的大姊姊") Pre-Generated Studio MP3 Pack
+  // Embedded Gemini 3.8 Flash TTS ("溫柔親切的大姊姊") Pre-Generated Studio MP3 Pack (31 clips)
   const VOICE_CLIPS = {
     welcome: 'audio/welcome.mp3',
     stage_1: 'audio/stage_1.mp3',
@@ -355,11 +374,26 @@
     manual_faq: 'audio/manual_faq.mp3',
     sample_low_math: 'audio/sample_low_math.mp3',
     sample_low_life: 'audio/sample_low_life.mp3',
+    sample_math: 'audio/sample_math.mp3',
+    sample_science: 'audio/sample_science.mp3',
+    sample_chinese: 'audio/sample_chinese.mp3',
+    sample_english: 'audio/sample_english.mp3',
     cue_simple_on: 'audio/cue_simple_on.mp3',
     cue_crop_done: 'audio/cue_crop_done.mp3',
     cue_saved_mistake: 'audio/cue_saved_mistake.mp3',
     cue_mastered_star: 'audio/cue_mastered_star.mp3',
     cue_copied_prompt: 'audio/cue_copied_prompt.mp3',
+    cue_rank_up: 'audio/cue_rank_up.mp3',
+    guide_gemini_canvas: 'audio/guide_gemini_canvas.mp3',
+    help_anim_mode: 'audio/help_anim_mode.mp3',
+    help_knowledge: 'audio/help_knowledge.mp3',
+    help_inquiry: 'audio/help_inquiry.mp3',
+    help_rescue: 'audio/help_rescue.mp3',
+    help_notebook: 'audio/help_notebook.mp3',
+    help_math_words: 'audio/help_math_words.mp3',
+    tool_crop: 'audio/tool_crop.mp3',
+    tool_highlight: 'audio/tool_highlight.mp3',
+    tool_mask: 'audio/tool_mask.mp3',
   };
   const THEME_LABELS = {
     warm: '☀️ 溫暖紙本模式',
@@ -387,6 +421,7 @@
     } catch (_) {
       // Ignore storage errors
     }
+    syncMathWordsIframe({ theme: valid });
     if (notify) {
       showToast(`已切換色彩模式：${THEME_LABELS[valid]}`);
     }
@@ -438,6 +473,7 @@
     } catch (_) {
       // Ignore storage errors
     }
+    syncMathWordsIframe({ zhuyin: state.zhuyinUiEnabled });
 
     if (notify) {
       showToast(
@@ -613,6 +649,10 @@
       dom.readSampleBtn.classList.remove('is-speaking');
       setUiText(dom.readSampleBtn, '🔊 聽大姊姊讀題');
     }
+    document.querySelectorAll('[data-voice-clip]').forEach((btn) => {
+      btn.classList.remove('is-speaking');
+      if (btn.dataset.voiceLabel) setUiText(btn, btn.dataset.voiceLabel);
+    });
   }
 
   function applyAutoVoiceCues(enabled, notify = false) {
@@ -1172,7 +1212,7 @@
       drawLine('（旁邊題目：第 3 題　把 7/8 減去 2/8 等於多少？）', 74, 595, 18, '400', '#8b95a1');
 
       state.promptConfig.grade = 'mid';
-      loadImageFromSource(c.toDataURL('image/png'), '數學範例（可維持 AI 自動判斷科目）');
+      loadImageFromSource(c.toDataURL('image/png'), '數學範例（可維持 AI 自動判斷科目）', 'math');
     } else if (kind === 'science') {
       drawLine('國小四年級自然科學 — 有趣的電路', 74, 96, 24, '700', '#2c3e50');
       ctx.strokeStyle = '#e6dfd0';
@@ -1210,7 +1250,7 @@
       drawLine('　　　(2) 一顆燈泡壞掉了，另一顆還會亮嗎？', 74, 558, 21, '500', '#1f2933');
 
       state.promptConfig.grade = 'mid';
-      loadImageFromSource(c.toDataURL('image/png'), '自然科學範例（AI 會自動判斷為自然電路題）');
+      loadImageFromSource(c.toDataURL('image/png'), '自然科學範例（AI 會自動判斷為自然電路題）', 'science');
     } else if (kind === 'chinese') {
       drawLine('國小五年級國語練習 — 閱讀理解與成語', 74, 96, 24, '700', '#2c3e50');
       ctx.strokeStyle = '#e6dfd0';
@@ -1233,7 +1273,7 @@
       drawLine('2. 從短文中可以看出，小杰成功最重要的關鍵是什麼？', 74, 528, 20, '600', '#1f2933');
 
       state.promptConfig.grade = 'high';
-      loadImageFromSource(c.toDataURL('image/png'), '國語範例（AI 會自動判斷為國語閱讀成語題）');
+      loadImageFromSource(c.toDataURL('image/png'), '國語範例（AI 會自動判斷為國語閱讀成語題）', 'chinese');
     } else {
       ctx.fillStyle = '#2c3e50';
       ctx.font = 'bold 26px "Noto Sans TC", sans-serif';
@@ -1257,7 +1297,7 @@
       drawLine('提示：注意時間關鍵字 every morning 與 Look! / now', 96, 550, 19, '400', '#76848f');
 
       state.promptConfig.grade = 'mid';
-      loadImageFromSource(c.toDataURL('image/png'), '英語範例（AI 會自動判斷為英語文法題）');
+      loadImageFromSource(c.toDataURL('image/png'), '英語範例（AI 會自動判斷為英語文法題）', 'english');
     }
 
     updateActiveSubjectBadge(state.promptConfig.subject);
@@ -1474,8 +1514,10 @@
       state.crop = { x: 0.08, y: 0.08, w: 0.84, h: 0.84 };
       renderCropBox();
     } else if (tool === 'highlight') {
+      if (dom.drawToolVoiceBtn) dom.drawToolVoiceBtn.dataset.voiceClip = 'tool_highlight';
       setUiText(dom.drawTipText, '紅筆模式：在圖片上圈出想問的那一題或卡關處');
     } else if (tool === 'mask') {
+      if (dom.drawToolVoiceBtn) dom.drawToolVoiceBtn.dataset.voiceClip = 'tool_mask';
       setUiText(dom.drawTipText, '白筆遮蓋模式：塗掉已經寫好的答案、草稿或姓名');
     }
   }
@@ -1990,6 +2032,20 @@
       );
     }
 
+    // Linked Math-Words (看懂數學的話) Term & 108-Curriculum Misconception Check
+    const linkedMW = cfg.linkedMathWord;
+    if (linkedMW && linkedMW.title) {
+      lines.push(
+        '',
+        '【📘 學生剛在「看懂數學的話」查閱的數學詞語與 108 課綱迷思檢核（務必融入第 1 關圖解！）】',
+        `- 剛查閱單元：國小 ${linkedMW.grade} 年級「${linkedMW.title}」${linkedMW.term && linkedMW.term !== linkedMW.title ? `（關鍵詞：${linkedMW.term}）` : ''}`,
+        linkedMW.summary ? `- 核心觀念：${linkedMW.summary}` : '',
+        linkedMW.misconception
+          ? `- ⚠️ 必檢常見迷思：「${linkedMW.misconception}」→ 請在第 1 關先用簡單圖形動畫確認學生沒有掉進這個迷思陷阱，再銜接解開圖片中的原題（嚴禁暴雷原題答案）！`
+          : '- 請在第 1 關先用圖形確認學生確實理解這個數學詞語，再引導解原題！'
+      );
+    }
+
     // Student's Self-Expressed Confusion & What They Want to Know
     const confusedText = (cfg.confusedPart || '').trim();
     const wantText = (cfg.wantToKnow || '').trim();
@@ -2031,7 +2087,7 @@
         : '2. 緊接著**立刻在本次回覆實際輸出完整的 ```html 程式碼區塊**（以 `<!DOCTYPE html>` 開頭、`</html>` 結尾，內含第 1 步靜態彩色 `<svg>` 圖解動畫），讓 Canvas 自動開啟可互動預覽，並問我第一個小問題！**絕對禁止只口頭說「已畫好」卻沒輸出 HTML 程式碼！**'
     );
 
-    return lines.join('\n');
+    return lines.filter((line) => line !== null && line !== undefined).join('\n');
   }
 
   // Compact High-Adherence Prompt (~900 chars, optimized for Free Gemini Canvas guaranteed rendering)
@@ -2075,6 +2131,15 @@
       out.push(
         '',
         `【📚 知識急救站（不中斷主線）】上方放彈窗按鈕（${selectedKnowledge.join('、')}），點開用「換數字暖身範例」播靜態 SVG＋CSS 動畫，關閉回到原關卡，絕不暴雷原題！`
+      );
+    }
+
+    const linkedMW = cfg.linkedMathWord;
+    if (linkedMW && linkedMW.title) {
+      out.push(
+        '',
+        `【📘 先破迷思・再解題（學生剛查閱 ${linkedMW.grade} 年級「${linkedMW.title}」）】`,
+        `- ⚠️ 必檢迷思：「${linkedMW.misconception || linkedMW.summary}」→ 請在第 1 關先用靜態 SVG 圖形確認學生沒有掉進這個誤解，再引導解原題！`
       );
     }
 
@@ -2159,6 +2224,8 @@
     if (dom.toggleZhuyinPrompt) dom.toggleZhuyinPrompt.checked = !!cfg.zhuyinPrompt;
     dom.confusedPartInput.value = cfg.confusedPart || '';
     dom.wantToKnowInput.value = cfg.wantToKnow || '';
+    renderLinkedMathWordPill();
+    renderMathWordsSmartSuggestions();
     state.userEditedPrompt = false;
     updatePromptOutput();
   }
@@ -2489,15 +2556,18 @@
     return state.mistakes.filter((m) => m.subject === f);
   }
 
+  function getNotebookRank(total, mastered) {
+    if (mastered >= 10) return '🏆 全科小博士';
+    if (mastered >= 5) return '🌟 解題小達人';
+    if (mastered >= 1 || total >= 3) return '⭐ 學習小星星';
+    return '🌱 探索小芽';
+  }
+
   function renderNotebook() {
     updateNotebookBadge();
     const total = state.mistakes.length;
     const mastered = state.mistakes.filter((m) => m.mastered).length;
-
-    let rank = '🌱 探索小芽';
-    if (mastered >= 10) rank = '🏆 全科小博士';
-    else if (mastered >= 5) rank = '🌟 解題小達人';
-    else if (mastered >= 1 || total >= 3) rank = '⭐ 學習小星星';
+    const rank = getNotebookRank(total, mastered);
 
     setUiText(dom.notebookRankBadge, rank);
     setUiText(dom.notebookTotalText, `已收藏 ${total} 題`);
@@ -2547,19 +2617,33 @@
       masterBtn.className = `btn btn-secondary nb-master-btn${item.mastered ? ' is-done' : ''}`;
       setUiText(masterBtn, item.mastered ? '✅ 已弄懂' : '⭐ 弄懂了');
       masterBtn.addEventListener('click', async () => {
+        const prevTotal = state.mistakes.length;
+        const prevMastered = state.mistakes.filter((m) => m.mastered).length;
+        const prevRank = getNotebookRank(prevTotal, prevMastered);
+
         item.mastered = !item.mastered;
         await dbPutMistake(item);
+
+        const nextMastered = state.mistakes.filter((m) => m.mastered).length;
+        const nextRank = getNotebookRank(prevTotal, nextMastered);
+        const didRankUp = item.mastered && nextRank !== prevRank;
+
         if (item.mastered) {
           triggerStarBurst(masterBtn, 'gold');
           if (dom.notebookRankBadge) {
             dom.notebookRankBadge.classList.remove('is-celebrate');
             void dom.notebookRankBadge.offsetWidth;
             dom.notebookRankBadge.classList.add('is-celebrate');
+            if (didRankUp) triggerStarBurst(dom.notebookRankBadge, 'gold');
           }
-          playEncourageCue('cue_mastered_star');
+          playEncourageCue(didRankUp ? 'cue_rank_up' : 'cue_mastered_star');
         }
         renderNotebook();
-        showToast(item.mastered ? '⭐ 太棒了！獲得一顆學習星星！' : '已改回待複習狀態');
+        if (didRankUp) {
+          showToast(`🎉 恭喜升級新稱號：${nextRank}！`);
+        } else {
+          showToast(item.mastered ? '⭐ 太棒了！獲得一顆學習星星！' : '已改回待複習狀態');
+        }
       });
 
       const reloadBtn = document.createElement('button');
@@ -2723,6 +2807,233 @@
     } else {
       showToast('🖨️ 已開啟段考前錯題複習單！可直接列印或另存 PDF');
     }
+  }
+
+  // --------------------------------------------------------------------------
+  // Math-Words (看懂數學的話 1-6 年級 72 單元圖解詞典) Bidirectional Integration
+  // --------------------------------------------------------------------------
+  const MATH_WORDS_STARTERS = {
+    low: [0, 12, 13],      // 數數與順序、加減互逆、乘法
+    mid: [22, 36, 30],     // 除法與餘數、等值分數、周長與面積初步
+    high: [46, 62, 65],    // 約分擴分通分、比與比值、速率
+    highschool: [46, 62, 65],
+  };
+
+  function getDefaultMathWordsGrade() {
+    const g = state.promptConfig.grade || 'mid';
+    if (g === 'low') return 1;
+    if (g === 'mid') return 3;
+    if (g === 'high') return 5;
+    return 6;
+  }
+
+  function getCurrentThemeKey() {
+    const t = document.documentElement.dataset.theme || 'warm';
+    return t === 'mint' || t === 'contrast' ? t : 'paper';
+  }
+
+  function syncMathWordsIframe(payload = {}) {
+    if (!dom.mathWordsFrame || !state.mathWordsFrameLoaded) return;
+    const msg = {
+      type: 'MATH_WORDS_SYNC',
+      theme: getCurrentThemeKey(),
+      zhuyin: state.zhuyinUiEnabled,
+      ...payload,
+    };
+    if (!state.mathWordsFrameReady || !dom.mathWordsFrame.contentWindow) {
+      state.mathWordsPendingSync = msg;
+      return;
+    }
+    try {
+      dom.mathWordsFrame.contentWindow.postMessage(msg, '*');
+    } catch (_) {
+      // Ignore cross-frame messaging errors
+    }
+  }
+
+  function openMathWordsDrawer({ unitId = null, term = '', grade = null, query = '' } = {}) {
+    if (!dom.mathWordsModal || !dom.mathWordsFrame) return;
+    stopSpeaking();
+    dom.mathWordsModal.classList.remove('is-hidden');
+
+    const syncPayload = {
+      theme: getCurrentThemeKey(),
+      zhuyin: state.zhuyinUiEnabled,
+    };
+    if (Number.isInteger(unitId) && unitId >= 0) {
+      syncPayload.unitId = unitId;
+      if (term) syncPayload.term = term;
+    } else {
+      syncPayload.grade = Number.isInteger(grade) ? grade : getDefaultMathWordsGrade();
+      if (query) syncPayload.query = query;
+    }
+
+    if (!state.mathWordsFrameLoaded) {
+      state.mathWordsFrameLoaded = true;
+      state.mathWordsFrameReady = false;
+      state.mathWordsPendingSync = { type: 'MATH_WORDS_SYNC', ...syncPayload };
+      dom.mathWordsFrame.src = 'math-words.html';
+    } else {
+      syncMathWordsIframe(syncPayload);
+    }
+  }
+
+  function closeMathWordsDrawer() {
+    stopSpeaking();
+    syncMathWordsIframe({ stop: true });
+    if (dom.mathWordsModal) dom.mathWordsModal.classList.add('is-hidden');
+  }
+
+  function renderLinkedMathWordPill() {
+    if (!dom.linkedMathWordPill || !dom.linkedMathWordTitle || !dom.linkedMathWordMiscon) return;
+    const mw = state.promptConfig.linkedMathWord;
+    if (!mw || !mw.title) {
+      dom.linkedMathWordPill.classList.add('is-hidden');
+      return;
+    }
+    dom.linkedMathWordPill.classList.remove('is-hidden');
+    const termTag = mw.term && mw.term !== mw.title ? `（${mw.term}）` : '';
+    setUiText(dom.linkedMathWordTitle, `📘 已連結數學圖解：國小 ${mw.grade} 年級「${mw.title}」${termTag}`);
+    setUiText(
+      dom.linkedMathWordMiscon,
+      mw.misconception
+        ? `⚠️ 已注入 Gemini 第 1 關迷思檢核：${mw.misconception}`
+        : `已融入 Gemini 第 1 關圖解：${mw.summary || mw.title}`
+    );
+  }
+
+  function findMatchingMathWordUnits(rawText) {
+    const idx = Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
+    if (!idx.length) return [];
+    const text = String(rawText || '').trim();
+    if (!text) return [];
+
+    const gradePref = state.promptConfig.grade || 'mid';
+    const prefGrades =
+      gradePref === 'low' ? [1, 2] : gradePref === 'mid' ? [3, 4] : [5, 6];
+
+    const scored = [];
+    for (const unit of idx) {
+      let bestLen = 0;
+      let matchedTerm = '';
+      if (unit.title && unit.title.length >= 2 && text.includes(unit.title)) {
+        bestLen = unit.title.length + 2;
+        matchedTerm = unit.title;
+      }
+      for (const kw of unit.keywords || []) {
+        if (!kw || kw.length < 2) continue;
+        if (text.includes(kw) && kw.length > bestLen) {
+          bestLen = kw.length;
+          matchedTerm = kw;
+        }
+      }
+      if (bestLen > 0) {
+        const gradeBonus = prefGrades.includes(unit.grade) ? 1.5 : 0;
+        scored.push({ unit, matchedTerm, score: bestLen * 2 + gradeBonus });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, 4);
+  }
+
+  function renderMathWordsSmartSuggestions() {
+    if (!dom.mathWordsSmartBox || !dom.mathWordsSmartChips || !dom.mathWordsSmartLabel) return;
+    const idx = Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
+    if (!idx.length) {
+      dom.mathWordsSmartBox.classList.add('is-hidden');
+      return;
+    }
+
+    const combinedText = `${state.promptConfig.confusedPart || ''} ${state.promptConfig.wantToKnow || ''}`.trim();
+    const matches = findMatchingMathWordUnits(combinedText);
+
+    let items = [];
+    let isMatchedMode = false;
+    if (matches.length > 0) {
+      isMatchedMode = true;
+      items = matches.map((m) => ({ unit: m.unit, term: m.matchedTerm, matched: true }));
+      setUiText(dom.mathWordsSmartLabel, '✨ 偵測到關鍵數學詞！點一下直接玩對應互動動畫：');
+    } else if (
+      state.promptConfig.subject === 'math' ||
+      (state.promptConfig.subject === 'auto' && state.promptConfig.grade !== 'highschool')
+    ) {
+      const starterIds = MATH_WORDS_STARTERS[state.promptConfig.grade] || MATH_WORDS_STARTERS.mid;
+      items = starterIds
+        .map((id) => idx[id])
+        .filter(Boolean)
+        .map((unit) => ({ unit, term: '', matched: false }));
+      setUiText(dom.mathWordsSmartLabel, '📘 這個年級常卡關的數學詞圖解（點一下立刻看動畫）：');
+    } else {
+      dom.mathWordsSmartBox.classList.add('is-hidden');
+      return;
+    }
+
+    dom.mathWordsSmartBox.classList.remove('is-hidden');
+    dom.mathWordsSmartChips.innerHTML = '';
+    items.forEach(({ unit, term, matched }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `math-words-smart-chip${matched ? ' is-matched' : ''}`;
+      btn.dataset.mathUnitId = String(unit.id);
+      if (term) btn.dataset.mathTerm = term;
+      btn.title = unit.misconception
+        ? `${unit.grade} 年級「${unit.title}」｜常見迷思：${unit.misconception}`
+        : `${unit.grade} 年級「${unit.title}」`;
+
+      const gradeTag = document.createElement('span');
+      gradeTag.className = 'math-words-smart-chip-grade';
+      gradeTag.textContent = `${unit.grade}年級`;
+      const labelSpan = document.createElement('span');
+      const chipText = isMatchedMode && term && term !== unit.title
+        ? `${unit.title}・${term} ▶`
+        : `${unit.title} ▶`;
+      setUiText(labelSpan, chipText);
+
+      btn.appendChild(gradeTag);
+      btn.appendChild(labelSpan);
+      btn.addEventListener('click', () => {
+        openMathWordsDrawer({ unitId: unit.id, term: term || unit.title });
+      });
+      dom.mathWordsSmartChips.appendChild(btn);
+    });
+  }
+
+  function applyMathWordFromIframe(payload) {
+    if (!payload || !payload.title) return;
+    state.promptConfig.linkedMathWord = {
+      id: payload.id,
+      grade: Number(payload.grade) || getDefaultMathWordsGrade(),
+      title: String(payload.title),
+      term: String(payload.term || payload.title),
+      summary: String(payload.summary || ''),
+      misconception: String(payload.misconception || ''),
+      example: String(payload.example || ''),
+    };
+
+    const phrase = `我對國小 ${state.promptConfig.linkedMathWord.grade} 年級的「${state.promptConfig.linkedMathWord.title}」這個數學詞語還想更清楚了解。`;
+    const cur = (state.promptConfig.confusedPart || '').trim();
+    if (!cur.includes(state.promptConfig.linkedMathWord.title)) {
+      state.promptConfig.confusedPart = cur ? `${cur} ${phrase}` : phrase;
+      if (dom.confusedPartInput) dom.confusedPartInput.value = state.promptConfig.confusedPart;
+    }
+
+    const kSet = new Set(state.promptConfig.knowledgeItems || []);
+    kSet.add('prereq');
+    kSet.add('warmup');
+    state.promptConfig.knowledgeItems = Array.from(kSet);
+
+    closeMathWordsDrawer();
+    state.userEditedPrompt = false;
+    syncPromptControlsToState();
+    savePreferences();
+
+    if (dom.linkedMathWordPill) {
+      triggerStarBurst(dom.linkedMathWordPill, 'cobalt');
+      try {
+        dom.linkedMathWordPill.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (_) {}
+    }
+    showToast(`✨ 已帶回「${state.promptConfig.linkedMathWord.title}」與迷思檢核點到 Gemini 提問！`);
   }
 
   function loadPreferences() {
@@ -2970,6 +3281,10 @@
         const fallbackMap = {
           low_math: '這是一題低年級數學範例題：小美有 15 顆草莓，分給同學 7 顆，請問還剩下幾顆草莓呢？',
           low_life: '這是一題低年級生活範例題：下雨天出門前，要記得準備雨傘或雨衣，還要小心走斑馬線喔！',
+          math: '這是一題國小數學分數應用題：一盒披薩平均切成 8 片，小宇吃了 3 片，妹妹吃了 2 片，請問他們一共吃了幾分之幾盒？還剩下幾分之幾盒？',
+          science: '這是一題國小自然實驗題：串聯兩顆電池與一顆燈泡，並聯兩顆電池與一顆燈泡，請問哪一種接法的燈泡比較亮？為什麼？',
+          chinese: '這是一題國小國語閱讀修辭題：風兒輕輕拍著樹葉的肩膀，邀請它們一起跳舞，請問這句話運用了什麼修辭法？',
+          english: '這是一題國小英語句型題：請選出正確的動詞填空，She blank to school every morning，選項有 go、goes 和 going。',
         };
         playVoiceClip(`sample_${state.activeSampleKind}`, {
           targetKey: 'sample',
@@ -2979,6 +3294,20 @@
         });
       });
     }
+
+    // Unified inline big-sister voice guide buttons (tools, fields, Gemini Canvas guide, notebook)
+    document.querySelectorAll('[data-voice-clip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const clipId = btn.dataset.voiceClip;
+        if (!clipId) return;
+        const idleLabel = btn.dataset.voiceLabel || btn.textContent.trim();
+        playVoiceClip(clipId, {
+          targetKey: `clip_${clipId}`,
+          btnEl: btn,
+          idleLabel,
+        });
+      });
+    });
 
     // Prompt Generator Controls
     document.querySelectorAll('.choice-pill[data-group]').forEach((btn) => {
@@ -3107,21 +3436,36 @@
     dom.confusedPartInput.addEventListener('input', (e) => {
       state.promptConfig.confusedPart = e.target.value;
       state.userEditedPrompt = false;
+      renderMathWordsSmartSuggestions();
       updatePromptOutput();
     });
 
     dom.wantToKnowInput.addEventListener('input', (e) => {
       state.promptConfig.wantToKnow = e.target.value;
       state.userEditedPrompt = false;
+      renderMathWordsSmartSuggestions();
       updatePromptOutput();
     });
+
+    if (dom.clearLinkedMathWordBtn) {
+      dom.clearLinkedMathWordBtn.addEventListener('click', () => {
+        state.promptConfig.linkedMathWord = null;
+        renderLinkedMathWordPill();
+        state.userEditedPrompt = false;
+        updatePromptOutput();
+        showToast('已移除已連結的數學詞語與迷思提醒');
+      });
+    }
 
     if (dom.clearInquiryBtn) {
       dom.clearInquiryBtn.addEventListener('click', () => {
         state.promptConfig.confusedPart = '';
         state.promptConfig.wantToKnow = '';
+        state.promptConfig.linkedMathWord = null;
         dom.confusedPartInput.value = '';
         dom.wantToKnowInput.value = '';
+        renderLinkedMathWordPill();
+        renderMathWordsSmartSuggestions();
         state.userEditedPrompt = false;
         updatePromptOutput();
         showToast('已清空「不懂處與想知道什麼」欄位');
@@ -3140,6 +3484,7 @@
         }
         state.promptConfig[propKey] = inputEl.value;
         state.userEditedPrompt = false;
+        renderMathWordsSmartSuggestions();
         updatePromptOutput();
       });
     });
@@ -3245,6 +3590,7 @@
       if (dom.notebookModal) dom.notebookModal.classList.remove('is-hidden');
     };
     const closeNotebook = () => {
+      stopSpeaking();
       if (dom.notebookModal) dom.notebookModal.classList.add('is-hidden');
     };
 
@@ -3271,6 +3617,40 @@
       dom.printMistakesBtn.addEventListener('click', printMistakeReviewSheet);
     }
 
+    // Math-Words (看懂數學的話 1-6 年級 72 單元互動詞典) Drawer & Bidirectional postMessage Bridge
+    if (dom.openMathWordsBtn) {
+      dom.openMathWordsBtn.addEventListener('click', () => openMathWordsDrawer());
+    }
+    if (dom.openMathWordsInlineBtn) {
+      dom.openMathWordsInlineBtn.addEventListener('click', () => openMathWordsDrawer());
+    }
+    if (dom.openMathWordsSmartMoreBtn) {
+      dom.openMathWordsSmartMoreBtn.addEventListener('click', () => openMathWordsDrawer());
+    }
+    if (dom.closeMathWordsBtn) {
+      dom.closeMathWordsBtn.addEventListener('click', closeMathWordsDrawer);
+    }
+    if (dom.mathWordsModal) {
+      dom.mathWordsModal.addEventListener('click', (e) => {
+        if (e.target === dom.mathWordsModal) closeMathWordsDrawer();
+      });
+    }
+    window.addEventListener('message', (ev) => {
+      const msg = ev && ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'MATH_WORDS_READY') {
+        state.mathWordsFrameReady = true;
+        if (state.mathWordsPendingSync && dom.mathWordsFrame && dom.mathWordsFrame.contentWindow) {
+          try {
+            dom.mathWordsFrame.contentWindow.postMessage(state.mathWordsPendingSync, '*');
+          } catch (_) {}
+          state.mathWordsPendingSync = null;
+        }
+      } else if (msg.type === 'MATH_WORDS_SEND_TO_TUTOR' && msg.payload) {
+        applyMathWordFromIframe(msg.payload);
+      }
+    });
+
     if (dom.zhuyinToggleBtn) {
       dom.zhuyinToggleBtn.addEventListener('click', () => {
         applyZhuyinUi(!state.zhuyinUiEnabled, true);
@@ -3285,6 +3665,7 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (dom.mathWordsModal && !dom.mathWordsModal.classList.contains('is-hidden')) closeMathWordsDrawer();
         if (dom.manualModal && !dom.manualModal.classList.contains('is-hidden')) closeManual();
         if (dom.notebookModal && !dom.notebookModal.classList.contains('is-hidden')) closeNotebook();
         if (dom.cameraModal && !dom.cameraModal.classList.contains('is-hidden')) closeCamera();
