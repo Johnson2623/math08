@@ -5138,6 +5138,43 @@ langHome();
   body.is-tutor-embedded #tutorDialogSendBtn {
     display: block;
   }
+  .tutor-dialog-cta-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .tutor-dialog-cta-row > button {
+    flex: 1 1 180px;
+    margin: 0 !important;
+  }
+  #tutorLaunchGeminiBtn {
+    background: #1d5fb8 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    border-radius: 10px !important;
+    padding: 10px 14px !important;
+    border: 0 !important;
+    cursor: pointer;
+  }
+  #tutorLaunchGeminiBtn:hover {
+    background: #174c94 !important;
+  }
+  #tutorCanvasTip {
+    margin: 8px 0 0;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    color: #78350f;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  html[data-tutor-theme="mint"] #tutorCanvasTip {
+    background: #cdded1;
+    border-color: #7b9f85;
+    color: #173322;
+  }
 </style>
 <div id="tutorSendBar" role="region" aria-label="帶回主畫面問 Gemini">
   <div class="tutor-send-info">
@@ -5158,16 +5195,41 @@ langHome();
   const sendMiscon = document.getElementById("tutorSendMiscon");
   const sendBtn = document.getElementById("tutorSendBtn");
 
-  // Inject secondary CTA inside #promptWord dialog so kids clicking "用這個詞問 AI" can also jump right back
+  // Enhance #promptWord dialog with "複製並前往 Gemini ↗（免費開 Canvas）" + Canvas tip + send-back button
   const promptDialog = document.getElementById("promptWord");
   const copyBtn = document.getElementById("copyWord");
   let dialogSendBtn = null;
   if (promptDialog && copyBtn) {
+    const ctaRow = document.createElement("div");
+    ctaRow.className = "tutor-dialog-cta-row";
+
+    const launchGeminiBtn = document.createElement("button");
+    launchGeminiBtn.type = "button";
+    launchGeminiBtn.id = "tutorLaunchGeminiBtn";
+    launchGeminiBtn.textContent = "🚀 複製並前往 Gemini ↗（免費開 Canvas）";
+    launchGeminiBtn.addEventListener("click", async () => {
+      if (typeof copyWord === "function") await copyWord();
+      const status = document.getElementById("copyStatusWord");
+      if (status) {
+        status.textContent = "✅ 已複製互動圖解提問！請在 Gemini 點輸入框下方「工具 → Canvas」再貼上送出。";
+      }
+      window.open("https://gemini.google.com/app", "_blank", "noopener,noreferrer");
+    });
+
+    copyBtn.parentNode.insertBefore(ctaRow, copyBtn);
+    ctaRow.appendChild(launchGeminiBtn);
+    ctaRow.appendChild(copyBtn);
+
+    const tip = document.createElement("div");
+    tip.id = "tutorCanvasTip";
+    tip.textContent = "💡 免費版 Gemini 顯示彩色互動動畫秘訣：貼上提問前，請點 Gemini 輸入框下方「工具 → Canvas」再送出，就會出現像互動網頁一樣的彩色圖解關卡（若停在程式碼請點右上角「預覽 Preview」）！";
+    ctaRow.insertAdjacentElement("afterend", tip);
+
     dialogSendBtn = document.createElement("button");
     dialogSendBtn.type = "button";
     dialogSendBtn.id = "tutorDialogSendBtn";
     dialogSendBtn.textContent = "✨ 帶回「全科圖解小幫手」配考卷問 Gemini Canvas";
-    copyBtn.insertAdjacentElement("afterend", dialogSendBtn);
+    tip.insertAdjacentElement("afterend", dialogSendBtn);
   }
 
   function getActiveUnitPayload() {
@@ -5196,6 +5258,91 @@ langHome();
       return null;
     }
   }
+
+  // Upgrade askWord() so "複製提問文字" produces a Free Gemini Canvas HTML+SVG 4-stage interactive coach (Graph G)
+  // instead of Plaintext ASCII art (Graph F).
+  function buildCanvasMathWordPrompt(title, idea, support, modeIdx) {
+    const g = (typeof grade !== "undefined" && Number(grade)) ? Number(grade) : 3;
+    const payload = getActiveUnitPayload();
+    const unitTitle = (payload && payload.title) ? payload.title : "國小數學詞語";
+    const misconception = (payload && payload.misconception) ? payload.misconception : "";
+
+    // Mode 3: User explicitly requested text-only (still forbid ugly Plaintext ASCII diagrams)
+    if (modeIdx === 3) {
+      return [
+        "你是「台灣國小 " + g + " 年級數學家教老師」（繁體中文、台灣 108 課綱用語）。",
+        title || "",
+        idea || "",
+        "請用生活白話短句解釋這個數學詞（不必畫圖，也請不要用 Plaintext 純文字符號畫線圖）。",
+        misconception ? "⚠️ 請先確認學生沒有掉進常見迷思：「" + misconception + "」。" : "",
+        "每回合只問一道簡單的 A／B／C 三選一問題，等我回答再繼續，絕不提前給最終答案。"
+      ].filter(Boolean).join("\n");
+    }
+
+    const modeFocusMap = [
+      "第 1 關先用彩色靜態 SVG 圖形標出已知線索（藍色）與思考焦點（橘色「？」），搭配簡短白話說明。",
+      "第 1 關先用一個全新、貼近台灣國小生生活的彩色 SVG 動畫例子講懂這個數學詞，過關後再回到原題！",
+      "第 1 關只給 1 個最關鍵的彩色 SVG 視覺提示，鎖住第 2～4 關讓我自己動手想！",
+      "",
+      "第 1 關在彩色 SVG 圖解下方提供互動式 A／B／C 原因三選一按鈕，等我點選後再給回饋並解鎖下一關！"
+    ];
+    const modeFocus = modeFocusMap[modeIdx] || modeFocusMap[0];
+
+    const out = [
+      "你是「台灣國小 " + g + " 年級數學視覺化互動教練」（繁體中文、台灣 108 課綱用語）。",
+      "請針對以下數學詞語與情境，打造一個「免費 Gemini Canvas 彩色互動圖解動畫網頁」，一步步引導我真正看懂（絕不直接給最終答案！）：",
+      "- 📘 學習主題：" + (title || ("國小 " + g + " 年級「" + unitTitle + "」")),
+      idea ? "- 🤔 我的想法／疑問：" + idea : "",
+      support ? "- 📝 學習脈絡：" + support : "",
+      misconception ? "- ⚠️ 108 課綱必檢迷思：「" + misconception + "」→ 請在第 1 關先用彩色圖形確認我沒有掉進這個誤解！" : "",
+      "- 🎯 本次重點：" + modeFocus,
+      "",
+      "【Gemini Canvas 彩色互動圖解必顯示 5 大鐵律（嚴禁 Plaintext 純文字 ASCII 圖與空白畫布！）】",
+      "1. **嚴禁純文字字元圖**：絕對禁止在聊天區用 Plaintext / ASCII 符號（例如 `|----•----|`、`[198]`）畫數線或方框！你必須在本次回覆中「實際輸出」完整可執行的 ```html 單一 HTML 網頁程式碼（以 `<!DOCTYPE html>` 開頭、`</html>` 結尾，精簡完整 ≤220 行，不連任何外部 CDN），讓 Gemini Canvas 自動顯示彩色互動預覽網頁！",
+      "2. **標準互動教練版面設計**：頂部放置藍色漸層標題橫幅（顯示「📘 國小 " + g + " 年級數學互動教練｜" + unitTitle + "」與色碼圖例：藍色＝已知線索、橘色＝思考焦點、綠色＝答對回饋。答對本關才解鎖下一關！）；下方放黃色「📚 知識急救站」彈窗按鈕列（先修觀念動畫、公式／原理推導、關鍵詞圖卡、換數字暖身示範，點開用全新簡單數字播 SVG 動畫且不打斷主線）；再放 4 關卡鎖定分頁列（第1關 找線索、🔒 第2關 找方法、🔒 第3關 找錯誤／推理、🔒 第4關 驗算挑戰）。",
+      "3. **首幀靜態彩色 SVG 立即有圖**：白色主卡片內必須直接靜態寫好 `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 320\" width=\"640\" height=\"320\" style=\"display:block;width:100%;max-width:640px;height:auto;min-height:240px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;\">`（字體 ≥18px、線條粗清晰；藍＝已知、橘＝問號／重點、綠＝答對），絕對禁止使用 `document.createElement(\"svg\"/\"rect\"/\"circle\")`（會導致隱形空白！）。",
+      "4. **互動動畫與防暴雷按鈕**：SVG 下方必備「▶ 播放」「↻ 重播」「💡 提示」三顆按鈕（用 CSS `@keyframes` ＋ JS 切換 class 讓關鍵座標／數線／圖塊高亮動起來），並附本關互動三選一（A、B、C）按鈕；答對本關才亮綠解鎖下一關，絕不可提前公布最終答案！",
+      g <= 2
+        ? "5. **低年級專屬貼心設計**：所有中文簡短白話（每句 ≤20 字），附上「🔊 念給我聽」免費語音朗讀鈕（`window.speechSynthesis`, `zh-TW`），並為國字標上台灣國小課本式字右直排注音（不用漢語拼音）。"
+        : "5. **立刻輸出程式碼（嚴禁空口承諾）**：請先用 2 句話親切打招呼（不暴雷答案），緊接著**立刻輸出完整 ```html ... ``` 互動動畫網頁程式碼**，讓右側 Canvas 立刻呈現彩色圖解「預覽（Preview）」！"
+    ].filter(Boolean);
+
+    if (g <= 2) {
+      out.push("6. **立刻輸出程式碼**：請先用 2 句溫暖短話鼓勵我，緊接著**立刻輸出完整 ```html ... ``` 互動動畫網頁程式碼**，讓右側 Canvas 直接出現彩色圖形預覽！");
+    }
+    return out.join("\n");
+  }
+
+  // Override global askWord cleanly so every unit ("看詞義" / "看用法" / "比一比") uses the upgraded G-style prompt
+  window.askWord = function upgradedAskWord(title, idea, support, mode = 0) {
+    const dialog = document.getElementById("promptWord");
+    const sel = document.getElementById("modeWord");
+    const el = document.getElementById("textWord");
+    const status = document.getElementById("copyStatusWord");
+    if (!dialog || !sel || !el) return;
+
+    function draw() {
+      el.value = buildCanvasMathWordPrompt(title, idea, support, sel.selectedIndex);
+      if (status) status.textContent = "";
+      el.dataset.edited = "";
+    }
+
+    let current = sel.selectedIndex = mode;
+    sel.onchange = () => {
+      if (el.dataset.edited && !confirm("切換方式會重新產生提問，取代剛修改的內容。要切換嗎？")) {
+        sel.selectedIndex = current;
+        return;
+      }
+      current = sel.selectedIndex;
+      draw();
+    };
+    el.oninput = () => {
+      el.dataset.edited = "yes";
+      if (status) status.textContent = "";
+    };
+    draw();
+    dialog.showModal();
+  };
 
   function refreshSendBar() {
     if (!isEmbedded || !sendBar) return;
