@@ -180,7 +180,7 @@
       topic: 'auto',
       guidance: 'strict',
       animMode: 'steplock',
-      promptDensity: 'full',
+      promptDensity: 'compact',
       interactiveAnim: true,
       noSpoilerAnim: true,
       bonusQuiz: true,
@@ -1767,26 +1767,27 @@
 
     const platformDirectives = {
       gemini: [
-        '【免費繪圖與互動動畫最高規範（針對 Gemini 免費版最佳化）】',
-        '1. 請使用 **【Gemini Canvas】建立單一自包含 HTML 檔案（全部使用純內嵌 `<svg>` ＋ CSS `@keyframes` ＋ 原生 JavaScript）**，絕不使用外部 CDN 套件、外部圖片，也不要每步都呼叫點陣 AI 生圖，確保 100% 免費、零破圖、中文字與數字絕對精準！',
-        '2. 所有 SVG 圖形必須設定清楚的 `viewBox`（避免裁切與文字重疊），字體清晰好讀（≥ 18px），並採用高對比語意配色：**藍色＝已知線索、橘色＝目前思考焦點／問號、綠色＝答對亮燈回饋**。',
-        '3. 動畫必須包含明確的物理／視覺動作（例如切開平移、方塊跳動計數、電流粒子沿導線流動、螢光筆逐句高亮、句型積木點擊移動），若當下環境無法開啟 Canvas 預覽，再改用清晰內嵌 SVG 圖解，絕對禁止只給長篇純文字！',
+        '【免費版 Gemini Canvas 圖形必顯示 4 大鐵律（嚴防純文字文件與空白畫布！）】',
+        '1. **必須輸出可預覽的單一完整 HTML 網頁程式碼**：請務必在 Gemini Canvas 建立以 `<!DOCTYPE html>` 開頭、`</html>` 結尾的單一完整 HTML 網頁（切勿做成 Markdown 純文字文件！），完全不引入外部 CDN（不用 Tailwind／React／Chart.js／Google Fonts）也不呼叫點陣 AI 生圖，確保 100% 免費且零載入失敗。',
+        '2. **首幀靜態 SVG 立即有圖（防空白框）**：第 1 關／第 1 步的彩色圖解必須**直接靜態寫在 `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" style="display:block;width:100%;max-width:640px;height:auto;min-height:260px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;">` 標籤裡面**，一打開「預覽（Preview）」立刻看見鮮明彩色圖形與 ≥18px 中文標註（藍＝已知線索、橘＝思考焦點、綠＝答對回饋），絕不留空白等點擊才畫！',
+        '3. **嚴禁 SVG 隱形地雷**：絕對禁止用 `document.createElement("svg"/"rect"/"circle"/"line"/"text")` 動態生成 SVG（瀏覽器會隱形變空白！）；所有互動動畫一律採用「HTML 預先靜態寫好的 `<svg>` 元件 ＋ CSS `@keyframes` ＋ JS 切換 class／`style.transform`」，或改用 `<canvas width="640" height="340">` 立即執行 2D 繪圖，並用 `try/catch` 保護腳本不中斷。',
+        '4. **精簡收尾與預覽提示**：整份 HTML 保持精簡完整不斷碼；並在聊天回覆最後提醒我：「如果右側目前顯示程式碼，請點 Canvas 右上角 **預覽（Preview）** 按鈕就能看到彩色互動圖形動畫！」。',
       ].join('\n'),
       chatgpt: [
         '【免費繪圖與互動動畫最高規範（針對 ChatGPT 最佳化）】',
-        '1. 請優先使用 **Canvas 預覽建立單一自包含 HTML 檔案（純內嵌 `<svg>` ＋ CSS `@keyframes` ＋ 原生 JavaScript）**，不依賴外部 CDN 或圖片；若無法預覽網頁，請改用 **Python（matplotlib / Pillow）產出清晰步驟圖解與動態 GIF**。',
-        '2. 所有圖形須設定清楚的 `viewBox`、大字體（≥ 18px）、高對比配色（**藍色＝已知線索、橘色＝待解關鍵、綠色＝答對回饋**），並設計具體可見的動作變化，絕不只寫純文字！',
+        '1. 請優先使用 **Canvas 預覽建立單一自包含 `<!DOCTYPE html>` 完整 HTML 網頁（靜態寫好內嵌 `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340">` ＋ CSS `@keyframes` ＋ 原生 JavaScript）**，不連外部 CDN、嚴禁用 `document.createElement` 建 SVG；若無法預覽網頁，請改用 **Python（matplotlib / Pillow）產出清晰步驟圖解與動態 GIF**。',
+        '2. 所有圖形須大字體（≥ 18px）、高對比配色（**藍色＝已知線索、橘色＝待解關鍵、綠色＝答對回饋**），首幀即顯示完整彩色圖解，絕不只寫純文字！',
       ].join('\n'),
       both: [
         '【免費繪圖與互動動畫最高規範（適用 Gemini / ChatGPT）】',
-        '1. 請優先透過 **Canvas 預覽建立單一自包含 HTML 檔案（純內嵌 `<svg>` ＋ CSS `@keyframes` ＋ 原生 JavaScript）**，不依賴外部 CDN、不消耗點陣生圖額度，讓中文字與數學符號 100% 清晰精準。',
-        '2. SVG 須設定明確 `viewBox` 避免文字重疊，大字體（≥ 18px）、高對比配色（**藍色＝已知線索、橘色＝思考焦點、綠色＝答對回饋**），若環境不支援互動網頁則改用清晰視覺圖示拆解，絕不只給純文字！',
+        '1. 請務必在 **Canvas 建立單一完整可預覽的 `<!DOCTYPE html>` HTML 網頁（嚴禁純 Markdown 文字文件、不連外部 CDN）**，把第 1 步彩色圖解直接靜態寫在 `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" style="display:block;width:100%;height:auto;min-height:260px;">` 裡搭配 CSS `@keyframes` 動畫，嚴禁用 `document.createElement` 建 SVG 以免空白！',
+        '2. 大字體（≥ 18px）、高對比配色（**藍色＝已知線索、橘色＝思考焦點、綠色＝答對回饋**），提醒我點 Canvas 右上角 **預覽（Preview）** 觀看彩色圖形！',
       ].join('\n'),
     };
 
     const g = gradeProfiles[cfg.grade] || gradeProfiles.mid;
     const effectiveRoleLabel = isHighSchool
-      ? subj.roleLabel.replace(/^國小/, '高三（含）以下')
+      ? subj.roleLabel.replace(/^國小/, '')
       : subj.roleLabel;
     const curriculumLabel = isHighSchool ? '台灣 108 課綱（國小／國中／高中）習慣用語' : '台灣國小課綱習慣用語';
     const highSchoolVisualToolkit = [
@@ -1938,60 +1939,64 @@
 
     lines.push(
       '',
+      '【本次回覆必須實際輸出 HTML 程式碼（嚴禁只用口頭假裝已做好！）】',
+      '1. 先用 2 句話簡短確認圖片的科目與題型（絕不暴雷答案）。',
       isStepLock
-        ? '現在請立刻在 Canvas 建立這份 4 關卡鎖定式互動動畫教材（含上方「📚 知識急救站」彈窗按鈕）！聊天區請只用 3 句話簡短打招呼、確認你自動辨識出的科目與題目，並邀請我開始玩「第 1 關」（千萬不要在聊天文字暴雷答案喔）！'
-        : '現在請先執行「第 1 步」：自動辨識圖片的科目與題型，在 Canvas 畫出第 1 步情境動畫並問我第一個小問題（可在下方附上 [K1][K2] 相關知識選項），記得不要直接給答案喔！'
+        ? '2. 緊接著**立刻在本次回覆實際輸出完整的 ```html 程式碼區塊**（以 `<!DOCTYPE html>` 開頭、`</html>` 結尾，內含第 1 關靜態彩色 `<svg>` 圖解、4 關鎖定互動按鈕與「📚 知識急救站」彈窗），讓 Canvas 自動開啟可互動預覽！**絕對禁止只說「我已經在右邊準備好」卻沒有輸出任何 HTML 程式碼！**'
+        : '2. 緊接著**立刻在本次回覆實際輸出完整的 ```html 程式碼區塊**（以 `<!DOCTYPE html>` 開頭、`</html>` 結尾，內含第 1 步靜態彩色 `<svg>` 圖解動畫），讓 Canvas 自動開啟可互動預覽，並問我第一個小問題！**絕對禁止只口頭說「已畫好」卻沒輸出 HTML 程式碼！**'
     );
 
     return lines.join('\n');
   }
 
-  // Compact High-Adherence Prompt (~700 chars, optimized for free/lightweight models)
+  // Compact High-Adherence Prompt (~900 chars, optimized for Free Gemini Canvas guaranteed rendering)
   function buildCompactPrompt(cfg, subj, g, isStepLock) {
     const aiTool =
       cfg.aiTarget === 'gemini'
-        ? '【Gemini Canvas】單一 HTML（純內嵌 `<svg>` + CSS `@keyframes` + 原生 JS，不連外部 CDN、不呼叫點陣生圖）'
+        ? '完整可執行的 ```html 單一 HTML 網頁程式碼（以 `<!DOCTYPE html>` 開頭、`</html>` 結尾，讓 Gemini Canvas 觸發互動預覽；嚴禁做成 Markdown 純文字文件，不連任何外部 CDN）'
         : cfg.aiTarget === 'chatgpt'
-          ? '【ChatGPT Canvas】單一 HTML（純內嵌 `<svg>` + CSS `@keyframes` + 原生 JS，若無法預覽改用 Python 圖解）'
-          : '【Canvas】單一 HTML（純內嵌 `<svg>` + CSS `@keyframes` + 原生 JS，不連外部 CDN）';
+          ? '完整可執行的 ```html 單一 HTML 網頁（以 `<!DOCTYPE html>` 開頭，不連外部 CDN；若無法預覽改用 Python 圖解）'
+          : '完整可執行的 ```html 單一 HTML 網頁（以 `<!DOCTYPE html>` 開頭、`</html>` 結尾，嚴禁 Markdown 純文字文件、不連外部 CDN）';
 
     const selectedKnowledge = (cfg.knowledgeItems || [])
       .filter((k) => KNOWLEDGE_CATALOG[k])
       .map((k) => KNOWLEDGE_CATALOG[k].title);
 
     const out = [
-      `你是「${g.label} ${subj.roleLabel}」（繁體中文、台灣課綱用語）。`,
-      '請先看我上傳的圖片，自動辨識【科目、題型與題目】，用「免費圖形與動畫」一步步引導我自己解題！',
+      `你是「${g.label} ${subj.roleLabel}」（繁體中文、${cfg.grade === 'highschool' ? '台灣 108 課綱' : '台灣國小課綱'}用語）。`,
+      '請看我上傳的圖片，自動辨識【科目、題型與題目】，用「免費互動圖形與動畫」一步步引導我自己解題！',
       '',
-      '【核心教學鐵律】',
-      '1. 嚴禁暴雷：絕不可一開始就給最終答案、正確選項或完整算式。',
-      `2. 免費互動動畫：請用 ${aiTool}，設定清楚 viewBox、字體 ≥18px（藍＝已知、橘＝問號、綠＝答對），附「▶ 播放」「↻ 重播」「💡 提示」按鈕。`,
-      isStepLock
-        ? '3. 4 關卡鎖定：第 1 關看圖找線索 → 第 2 關圖解找方法 → 第 3 關動手推理 → 第 4 關動畫驗算。第 2～4 關預設上鎖，答對本關才解鎖！'
-        : '3. 每回合只走 1 小步並更新 Canvas 動畫，結尾問 1 個簡單問題就停住等我回答！',
+      '【Canvas 圖形必顯示 4 大鐵律（嚴防空口假裝與空白畫布！）】',
+      `1. **務必真的輸出程式碼**：你必須在本次回覆中「實際寫出」${aiTool}（精簡完整 ≤220 行），**絕對禁止只口頭說「我已經在右邊準備好、請點 Preview」卻沒有輸出 HTML 程式碼！**`,
+      '2. **首幀靜態 SVG 立即有圖**：第 1 關彩色圖解必須直接靜態寫在 `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" style="display:block;width:100%;max-width:640px;height:auto;min-height:260px;background:#fff;border-radius:12px;">` 標籤內（字體 ≥18px；藍＝已知、橘＝問號、綠＝答對），打開「預覽（Preview）」立刻看見彩色圖形！',
+      '3. **嚴禁空白地雷**：絕對禁止用 `document.createElement("svg"/"rect"/"circle")` 建立 SVG（會隱形空白！）；動畫一律用靜態寫好的 `<svg>` 元件 ＋ CSS `@keyframes` ＋ JS 切換 class，附「▶ 播放」「↻ 重播」「💡 提示」按鈕。',
+      '4. **嚴禁暴雷**：絕不可提前給最終答案、正確選項或完整算式；' +
+        (isStepLock
+          ? '採 4 關卡鎖定（找線索→找方法→動手推理→動畫驗算），答對本關才解鎖下一關！'
+          : '每回合只走 1 小步並更新圖形動畫，結尾問 1 個簡單問題停住等我回答！'),
     ];
 
     if (cfg.voiceReadAloud) {
-      out.push('4. 🔊 語音朗讀：每個畫面加「念給我聽」按鈕（呼叫免費 `window.speechSynthesis`, `zh-TW`），每段文字 ≤30 字。');
+      out.push('5. 🔊 語音朗讀：每個畫面加「念給我聽」按鈕（免費 `window.speechSynthesis`, `zh-TW`），每段文字 ≤30 字。');
     }
 
     if (cfg.zhuyinPrompt || cfg.grade === 'low') {
       out.push(
-        '5. ㄅㄆㄇ 課本字右直排注音（低年級全科與所有中文）：Canvas 裡所有中文（含國語、數學、英語中文說明、自然、社會、生活）皆須加上「台灣國小一、二年級國語課本同款字右直排注音」（注音直排國字右側、絕非字上橫排、不用漢語拼音；一聲不標、二三四聲 ˊˇˋ 標注音右側、輕聲 ˙ 標注音最上方；採台灣教育部本調，如和 ㄏㄢˋ、的 ˙ㄉㄜ；用 inline-flex 排版確保整齊）。'
+        '6. ㄅㄆㄇ 課本字右直排注音（低年級全科與所有中文）：Canvas 裡所有中文皆須加上「台灣國小一、二年級國語課本同款字右直排注音」（注音直排國字右側、不用漢語拼音；一聲不標、二三四聲 ˊˇˋ 標注音右側、輕聲 ˙ 標注音最上方；採台灣教育部本調，用 inline-flex 排版）。'
       );
     }
 
     if (selectedKnowledge.length > 0) {
       out.push(
         '',
-        `【📚 知識急救站（不中斷主線）】在畫面上方放彈窗按鈕（${selectedKnowledge.join('、')}），點開用「全新更簡單的暖身例子」播 SVG 動畫，關閉無縫回到原關卡，絕不暴雷原題！`
+        `【📚 知識急救站（不中斷主線）】上方放彈窗按鈕（${selectedKnowledge.join('、')}），點開用「換數字暖身範例」播靜態 SVG＋CSS 動畫，關閉回到原關卡，絕不暴雷原題！`
       );
     }
 
     const confusedText = (cfg.confusedPart || '').trim();
     const wantText = (cfg.wantToKnow || '').trim();
     if (confusedText || wantText) {
-      out.push('', '【學生優先困惑點（請在開頭動畫先白話拆解，仍不給答案）】');
+      out.push('', '【學生優先困惑點（請在開頭圖解先白話拆解，仍不給答案）】');
       if (confusedText) out.push(`- 🤔 看不懂／卡住：${confusedText}`);
       if (wantText) out.push(`- 💡 最想知道：${wantText}`);
     }
@@ -2001,9 +2006,11 @@
 
     out.push(
       '',
+      '【現在請立刻照以下順序回覆】',
+      '1. 先用 2 句話確認圖片的科目與題型（不暴雷答案）。',
       isStepLock
-        ? '請立刻建立 Canvas 互動動畫！聊天區只用 3 句話確認辨識出的科目題目，邀我玩「第 1 關」（別暴雷喔）！'
-        : '請先執行「第 1 步」：回報辨識出的科目與題目，畫第 1 步動畫並問我第一個小問題！'
+        ? '2. 緊接著**直接輸出完整 ```html ... ``` 互動動畫網頁程式碼（`<!DOCTYPE html>` 到 `</html>`）**，讓右側 Canvas 真正出現可點擊的「預覽（Preview）」圖形畫面！'
+        : '2. 緊接著**直接輸出完整 ```html ... ``` 第 1 步靜態 SVG 動畫網頁程式碼（`<!DOCTYPE html>` 到 `</html>`）**，讓右側 Canvas 真正出現圖形畫面，最後問我第一個小問題！'
     );
 
     return out.join('\n');
@@ -2101,6 +2108,7 @@
           voiceReadAloud,
           zhuyinPrompt,
           knowledgeItems,
+          _canvasFixV1: true,
         })
       );
     } catch (_) {
@@ -2630,6 +2638,9 @@
       // 程式啟動／重新整理（reload）時，注音內定設定為關、目標 AI 內定為 Gemini
       state.promptConfig.zhuyinPrompt = false;
       state.promptConfig.aiTarget = 'gemini';
+      if (!saved._canvasFixV1) {
+        state.promptConfig.promptDensity = 'compact';
+      }
     } catch (_) {
       // Ignore malformed storage
     }

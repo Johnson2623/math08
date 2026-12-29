@@ -566,8 +566,8 @@
               <strong>專屬提問 Prompt</strong>
               <div class="prompt-head-right">
                 <div class="density-toggle" id="promptDensityToggle" role="group" aria-label="Prompt 精簡或完整模式">
-                  <button type="button" class="density-btn" data-density="compact" aria-pressed="false" title="約 700 字，專攻核心規則、免費模型命中率高">⚡ 精簡高命中</button>
-                  <button type="button" class="density-btn is-active" data-density="full" aria-pressed="true" title="完整細部規範與各科視覺模板">🛡️ 完整旗艦</button>
+                  <button type="button" class="density-btn is-active" data-density="compact" aria-pressed="true" title="免費版 Gemini Canvas 首選：強制輸出可預覽 HTML＋靜態 SVG，避免空白或變純文字">⚡ 精簡高命中</button>
+                  <button type="button" class="density-btn" data-density="full" aria-pressed="false" title="完整細部規範與各科視覺模板（適合進階／付費模型）">🛡️ 完整旗艦</button>
                 </div>
                 <span id="promptCharCount" class="prompt-char-count">0 字</span>
               </div>
@@ -597,11 +597,11 @@
           <!-- Mid-Session Rescue Quick-Copy Chips -->
           <div class="rescue-box" aria-label="解題中途救火快捷句">
             <div class="rescue-head">
-              <span>🛟 聊到一半 AI 講太快或沒畫動畫？點一下複製救火句：</span>
+              <span>🛟 Canvas 沒顯示圖形或 AI 講太快？點一下複製救火句直接貼給 AI：</span>
             </div>
             <div class="rescue-chips">
+              <button type="button" class="rescue-chip" data-rescue="你剛才只口頭說「已經在右邊準備好」，但實際上沒有輸出任何 HTML 程式碼，所以右側 Canvas 沒有出現圖形！請現在立刻在回覆中「實際輸出」一個完整可執行的 ```html 程式碼區塊（以 <!DOCTYPE html> 開頭、</html> 結尾，千萬不要做成 Markdown 純文字文件，也不連任何外部 CDN），把第 1 關的彩色圖解直接靜態寫在 <svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 640 340&quot; width=&quot;640&quot; height=&quot;340&quot; style=&quot;display:block;width:100%;max-width:640px;height:auto;min-height:260px;background:#fff;border-radius:12px;&quot;> 標籤裡（嚴禁使用 document.createElement 建立 SVG），搭配 CSS @keyframes 與互動按鈕，讓我現在就能點「預覽（Preview）」看到彩色圖形！">🖼️ Canvas 沒顯示圖形！立刻修復</button>
               <button type="button" class="rescue-chip" data-rescue="老師講太快了！請先停一下，把剛才那一步拆成更小的一步，用更簡單的圖形或動畫提示我，再問我一個簡單問題就好！">講太快！拆更小步＋畫圖</button>
-              <button type="button" class="rescue-chip" data-rescue="文字有點難懂，請幫我用 Canvas 建立單一 HTML + SVG 互動動畫（含播放／重播按鈕），讓我用看的比較快懂！">改用 Canvas 畫互動動畫</button>
               <button type="button" class="rescue-chip" data-rescue="先不要給我這題的答案喔！請改用一組更簡單的暖身數字，用圖形動畫示範一次方法，看完我自己回來算原題！">別暴雷！換簡單數字示範</button>
               <button type="button" class="rescue-chip" data-rescue="字太多我看不完～請改用 3 句超簡單白話加上圖示重講一次，最後只問我一個小問題就好！">字太多！3 句白話重說</button>
             </div>
@@ -614,11 +614,11 @@
 
           <!-- 3-Step Kid-Friendly Guide -->
           <div class="guide-strip">
-            <h3>使用 3 步驟（免費發揮最大動畫效果！）</h3>
+            <h3>使用 3 步驟（免費 Gemini Canvas 必顯示圖形秘訣！）</h3>
             <ol class="guide-steps">
               <li>在左邊選擇科目（或保持「<strong>AI 自動判斷</strong>」），上傳並裁切題目後按<strong>「下載整理好的題目圖」</strong>。</li>
-              <li>直接按下上方內定按鈕<strong>「複製並前往 Gemini ↗」</strong>（或改選 ChatGPT）；使用 <strong>Gemini 免費版</strong> 時，記得點輸入框下方的 <strong>「+（或工具）→ Canvas」</strong>！</li>
-              <li>上傳（或貼上）題目圖片並按 <strong>Ctrl+V</strong> 送出 Prompt，AI 就會免費產出「不吃生圖額度、答對才解鎖下一關」的互動圖形動畫教材！</li>
+              <li>直接按下上方內定按鈕<strong>「複製並前往 Gemini ↗」</strong>；在 Gemini 輸入框下方務必開啟 <strong>「工具 → Canvas」</strong>，貼上圖片與 Prompt 送出！</li>
+              <li><strong>若開了 Canvas 沒看到圖形</strong>：① 請點 Canvas 右上角從「<strong>程式碼（Code）</strong>」切換為<strong>「預覽（Preview）」</strong>；② 若出現純文字文件或空白圖框，直接點上方<strong>「🖼️ Canvas 沒顯示圖形！立刻修復」</strong>貼給 Gemini 即可立刻重畫！</li>
             </ol>
           </div>
         </div>

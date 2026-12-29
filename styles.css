@@ -79,27 +79,32 @@
   --transition-base: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Eye-Care Mint Theme (低藍光護眼薄荷) */
+/* Eye-Care Mint Theme (柔和低眩光豆沙綠護眼模式：降低亮度、無刺眼純白) */
 html[data-theme="mint"] {
-  --bg-page: #f0f7f2;
-  --bg-surface: #fcfffd;
-  --bg-subtle: #e3f0e7;
-  --bg-canvas: #d8e7dd;
-  --bg-header: rgba(240, 247, 242, 0.94);
-  --ink-primary: #182924;
-  --ink-secondary: #3e5950;
-  --ink-muted: #5d786f;
-  --border-soft: #cbe0d3;
-  --border-strong: #a8c7b5;
-  --step-1: #167360;
-  --step-1-hover: #105b4c;
-  --step-1-soft: #ddf2ec;
-  --step-2: #c67210;
-  --step-2-hover: #a85e0a;
-  --step-2-soft: #fbf0dd;
-  --step-3: #225c9d;
-  --step-3-hover: #1a497d;
-  --step-3-soft: #e3eefb;
+  --bg-page: #c7d6c9;
+  --bg-surface: #d7e3d8;
+  --bg-subtle: #bccfc0;
+  --bg-canvas: #aec3b3;
+  --bg-header: rgba(199, 214, 201, 0.96);
+  --ink-primary: #14241e;
+  --ink-secondary: #2b443a;
+  --ink-muted: #415c51;
+  --border-soft: #9bb4a0;
+  --border-strong: #76957e;
+  --step-1: #135e4f;
+  --step-1-hover: #0d493d;
+  --step-1-soft: #bad6cb;
+  --step-2: #9e560a;
+  --step-2-hover: #7f4407;
+  --step-2-soft: #d9cfb6;
+  --step-3: #1d4d86;
+  --step-3-hover: #153b69;
+  --step-3-soft: #bfd1e0;
+  --accent-coral: #a33826;
+  --accent-coral-soft: #d9c2b9;
+  --accent-slate-soft: #bfcfc3;
+  --shadow-sm: 0 2px 6px rgba(20, 36, 30, 0.08);
+  --shadow-md: 0 8px 22px rgba(20, 36, 30, 0.1);
 }
 
 /* High-Contrast Accessible Theme (高對比清晰模式：投影／色覺友善) */
@@ -154,6 +159,7 @@ body {
   transition: background-color var(--transition-base), color var(--transition-base);
 }
 
+html[data-theme="mint"] body,
 html[data-theme="contrast"] body {
   background-image: none;
 }
@@ -1571,7 +1577,7 @@ button {
   margin-top: 16px;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--border-strong);
-  background: #fdfcf9;
+  background: var(--bg-surface);
   overflow: hidden;
 }
 
