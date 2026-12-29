@@ -193,12 +193,9 @@ button {
    ========================================================================== */
 
 .app-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 40;
   background: var(--bg-header);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -1849,7 +1846,7 @@ button {
   border: 1px solid var(--border-soft);
 }
 
-.manual-card strong {
+.manual-card > strong {
   display: block;
   margin-bottom: 4px;
   font-size: 0.88rem;
