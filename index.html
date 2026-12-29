@@ -611,6 +611,9 @@
                   <button type="button" id="openMathWordsInlineBtn" class="math-words-inline-btn" title="免等 AI！直接用離線互動動畫看懂 1–6 年級 72 個數學詞語">
                     📘 打開「看懂數學的話」（72 單元動畫詞典）
                   </button>
+                  <button type="button" id="openMathTwinsInlineBtn" class="math-words-twins-btn" title="並排看懂國小最容易搞混的 12 對數學詞（如平分vs分裝、周長vs面積）">
+                    ⚡ 12 對易混詞比一比
+                  </button>
                   <span class="math-words-inline-desc">看不懂題目裡的數學詞？先玩 1–6 年級離線圖解，查完可一鍵帶回問 Gemini！</span>
                 </div>
                 <button type="button" class="mini-voice-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽大姊姊介紹怎麼用「看懂數學的話」圖解詞典">🔊 詞典怎麼用</button>
@@ -663,7 +666,7 @@
                   <label for="confusedPartInput">🤔 我哪裡看不懂／卡住了？</label>
                   <button type="button" id="voiceConfusedBtn" class="voice-btn" data-voice-target="confused" title="使用麥克風直接說出不懂的地方">🎤 用說的</button>
                 </div>
-                <textarea id="confusedPartInput" class="inquiry-textarea is-confused" rows="2" placeholder="例如：看不懂題目裡「剩下」「餘數」「通分」的意思、不知道為什麼要乘起來、分不清楚這兩個選項..."></textarea>
+                <textarea id="confusedPartInput" class="inquiry-textarea is-confused" rows="2" placeholder="例如：看不懂題目裡「剩下」「餘數」「通分」的意思、或直接貼上／念出一句題目自動幫你標出數學詞！"></textarea>
                 <div class="quick-tags" aria-label="快速填入不懂的地方">
                   <button type="button" class="quick-tag" data-target="confused" data-phrase="我看不懂題目在問什麼。">+ 看不懂題意</button>
                   <button type="button" class="quick-tag" data-target="confused" data-phrase="我不知道第一步該怎麼開始。">+ 不知第一步怎麼做</button>
@@ -684,6 +687,20 @@
                   <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想弄懂這題背後用到的課本觀念或名詞。">+ 弄懂背後觀念</button>
                   <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="請用更簡單白話的說法，字不要太多。">+ 更白話字少一點</button>
                 </div>
+              </div>
+
+              <!-- #3: Word-Problem Sentence Math-Word Highlighter -->
+              <div id="sentenceScanBox" class="sentence-scan-box" aria-label="題目句子自動抓數學詞">
+                <div class="sentence-scan-head">
+                  <span>🔍 句子自動抓數學詞（🔵數量 🟠數學詞 🔴陷阱詞，點字即開動畫）</span>
+                  <div class="sentence-demo-row">
+                    <button type="button" class="sentence-demo-btn" data-demo-sentence="排隊有 5 人，小美排第 2 個，小明比小美多 3 顆糖，還剩下幾顆？">試試：低年級</button>
+                    <button type="button" class="sentence-demo-btn" data-demo-sentence="14 顆糖每 3 顆分裝一袋，至少需要幾個袋子？請問餘數代表什麼？">試試：中年級</button>
+                    <button type="button" class="sentence-demo-btn" data-demo-sentence="外套原價 500 元打八折，箱子容積與體積怎麼算才不會搞混？">試試：高年級</button>
+                  </div>
+                </div>
+                <div id="sentenceHighlightOut" class="sentence-highlight-out is-hidden"></div>
+                <div id="sentenceTrapNotes" class="sentence-trap-notes is-hidden"></div>
               </div>
 
               <!-- Smart 72-Unit Math-Words Instant Recommendation Chips -->
@@ -894,8 +911,8 @@
               <p>語音已預先錄製並內嵌於程式中（免 API Key、離線即時播放）：頂部有「🎧 歡迎導覽」、「🔊 大姊姊念給我聽」（點小貓頭鷹也可直接念！），左欄裁切／紅筆／白筆附「🔊 怎麼用」且 6 題全科範例皆支援「🔊 聽大姊姊讀題」，右欄各欄位、數學詞典、貼到 Gemini 教學與錯題本皆有專屬語音按鈕，升級稱號還會播放歡呼語音！</p>
             </div>
             <div class="manual-card">
-              <strong>📘 看懂數學的話（1–6 年級 72 單元離線動畫詞典）</strong>
-              <p>點頂部「📘 看懂數學的話」或在第 7 區輸入「餘數、通分、速率」等數學詞，點浮現的智慧晶片直接玩離線圖解；看懂後按底部黃色按鈕，把詞語與 108 課綱迷思檢核點一鍵帶回問 Gemini！</p>
+              <strong>📘 看懂數學的話（72 單元動畫 ＋ 12 對易混詞 ＋ 先修階梯）</strong>
+              <p>內建 1–6 年級 72 單元離線動畫、<strong>「⚡ 12 對易混詞比一比」</strong>（如平分 vs 分裝、周長 vs 面積）、<strong>「🪜 跨年級先修階梯」</strong>自動退階回顧基礎，與第 7 區 <strong>「🔍 句子抓數學詞」</strong>高亮標記；存進錯題本還會統計最常卡關詞語並印在 A4 複習單上！</p>
             </div>
             <div class="manual-card">
               <strong>ㄅㄆㄇ 課本字右直排注音 ＋ 🧸 低年級簡易模式</strong>
@@ -976,6 +993,11 @@
         </button>
       </div>
 
+      <div id="notebookTopWordsBar" class="notebook-top-words is-hidden" aria-label="最常卡關的數學詞統計">
+        <span class="notebook-top-words-label">🎯 最常卡關的數學詞：</span>
+        <div id="notebookTopWordsChips" class="math-words-smart-chips"></div>
+      </div>
+
       <div class="notebook-filters" id="notebookFilters" role="group" aria-label="依科目篩選錯題">
         <button type="button" class="nb-filter-btn is-active" data-nb-filter="all">全部</button>
         <button type="button" class="nb-filter-btn" data-nb-filter="unmastered">還沒弄懂</button>
@@ -1012,12 +1034,34 @@
           <span class="math-words-modal-sub">玩完互動動畫看懂詞語後，按底部黃色按鈕即可把「詞語＋常見迷思」一鍵帶回主畫面配考卷問 Gemini！</span>
         </div>
         <div class="modal-head-actions">
+          <button type="button" id="toggleMathTwinsBtn" class="math-words-twins-btn" aria-pressed="false" title="切換：並排比較國小最容易搞混的 12 對數學詞">⚡ 12 對易混詞比一比</button>
           <button type="button" class="speak-pill-btn" data-voice-clip="help_math_words" data-voice-label="🔊 詞典怎麼用" title="聽大姊姊介紹怎麼用這本數學詞典">🔊 詞典怎麼用</button>
           <a href="math-words.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" title="在新分頁全螢幕開啟獨立版看懂數學的話">↗ 新分頁開啟</a>
           <button type="button" id="closeMathWordsBtn" class="btn btn-ghost btn-sm" aria-label="關閉數學詞典">✕</button>
         </div>
       </div>
-      <div class="math-words-iframe-wrap">
+
+      <!-- #2: 72-Unit Spiral Prerequisite Ladder Bar (auto-updated per active unit) -->
+      <div id="mathWordsLadderBar" class="math-words-ladder-bar is-hidden" aria-label="跨年級先修與進階學習階梯">
+        <div id="mathWordsPrereqGroup" class="ladder-group"></div>
+        <div id="mathWordsNextGroup" class="ladder-group"></div>
+      </div>
+
+      <!-- #1: 12 Pairs of Easily Confused Math Words Side-by-Side Comparison View -->
+      <div id="mathWordsTwinsView" class="math-words-twins-view is-hidden" aria-label="國小最容易搞混的 12 對數學詞比一比">
+        <div class="twins-toolbar">
+          <div class="twins-filter-group" id="mathTwinsFilterGroup" role="group" aria-label="依年段篩選易混詞">
+            <button type="button" class="twins-filter-btn is-active" data-twin-band="all">全部 12 對</button>
+            <button type="button" class="twins-filter-btn" data-twin-band="low">低年級（1–2）</button>
+            <button type="button" class="twins-filter-btn" data-twin-band="mid">中年級（3–4）</button>
+            <button type="button" class="twins-filter-btn" data-twin-band="high">高年級（5–6）</button>
+          </div>
+          <button type="button" id="backToMathWordsIframeBtn" class="btn btn-secondary btn-sm">← 回到 72 單元互動詞典</button>
+        </div>
+        <div id="mathTwinsGrid" class="twins-grid"></div>
+      </div>
+
+      <div id="mathWordsIframeWrap" class="math-words-iframe-wrap">
         <iframe id="mathWordsFrame" class="math-words-iframe" title="看懂數學的話 1–6 年級互動圖解詞典"></iframe>
       </div>
     </div>

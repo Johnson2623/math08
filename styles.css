@@ -3261,6 +3261,7 @@ html[data-theme="mint"] .linked-mathword-pill {
 /* Wide Slide-Over Drawer Modal for Math-Words Iframe */
 .math-words-modal-card {
   width: min(96vw, 1180px);
+  max-width: 1180px;
   height: min(92vh, 880px);
   max-height: 92vh;
   display: flex;
@@ -3322,6 +3323,453 @@ html[data-theme="mint"] .math-words-iframe-wrap {
     max-height: 96vh;
     border-radius: 14px 14px 0 0;
   }
+}
+
+/* ==========================================================================
+   4 Golden Math-Words Upgrades: Twin Cards, Spiral Ladder, Sentence Highlighter, Notebook Sync
+   ========================================================================== */
+
+.math-words-twins-btn {
+  border: 1.5px solid rgba(212, 122, 18, 0.45);
+  background: rgba(254, 243, 199, 0.85);
+  color: #8c4f08;
+  font-weight: 800;
+  border-radius: var(--radius-pill);
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.math-words-twins-btn:hover,
+.math-words-twins-btn.is-active {
+  background: var(--step-2);
+  border-color: var(--step-2);
+  color: #ffffff;
+}
+
+/* #2: Spiral Prerequisite Ladder Bar inside Drawer */
+.math-words-ladder-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(90deg, rgba(27, 122, 110, 0.08), rgba(36, 94, 168, 0.08));
+  font-size: 0.77rem;
+}
+
+.math-words-ladder-bar.is-hidden {
+  display: none;
+}
+
+html[data-theme="mint"] .math-words-ladder-bar {
+  background: #cdded1;
+}
+
+.ladder-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ladder-label {
+  font-weight: 800;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.ladder-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(27, 122, 110, 0.34);
+  background: var(--bg-surface);
+  color: var(--step-1);
+  font-size: 0.74rem;
+  font-weight: 700;
+  transition: all var(--transition-fast);
+}
+
+.ladder-pill:hover {
+  background: var(--step-1);
+  border-color: var(--step-1);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.ladder-pill.is-next {
+  border-color: rgba(36, 94, 168, 0.36);
+  color: var(--step-3);
+}
+
+.ladder-pill.is-next:hover {
+  background: var(--step-3);
+  border-color: var(--step-3);
+  color: #ffffff;
+}
+
+/* #1: 12 Twin-Word Comparison View inside Drawer */
+.math-words-twins-view {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px 16px 20px;
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.math-words-twins-view.is-hidden {
+  display: none;
+}
+
+.math-words-iframe-wrap.is-hidden {
+  display: none;
+}
+
+.twins-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.twins-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.twins-filter-btn {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.twins-filter-btn.is-active {
+  background: var(--step-3);
+  border-color: var(--step-3);
+  color: #ffffff;
+}
+
+.twins-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .twins-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.twin-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.twin-card.is-highlighted {
+  border-color: var(--step-2);
+  box-shadow: 0 0 0 3px rgba(212, 122, 18, 0.24);
+}
+
+.twin-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.twin-card-head h4 {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ink-primary);
+}
+
+.twin-band-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--step-1-soft);
+  color: var(--step-1);
+}
+
+.twin-pair-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .twin-pair-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.twin-side {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.twin-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.twin-side-head strong {
+  font-size: 0.82rem;
+  color: var(--ink-primary);
+}
+
+.twin-side-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(36, 94, 168, 0.12);
+  color: var(--step-3);
+}
+
+.twin-side-svg {
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 4px;
+  display: flex;
+  justify-content: center;
+}
+
+.twin-side-svg svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.twin-side p {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.twin-mantra {
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(254, 243, 199, 0.75);
+  border: 1px solid rgba(212, 122, 18, 0.35);
+  color: #7c4206;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+html[data-theme="mint"] .twin-mantra {
+  background: #cdded1;
+  border-color: #7b9f85;
+  color: #173322;
+}
+
+.twin-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.twin-card-actions .btn {
+  font-size: 0.75rem;
+  padding: 5px 10px;
+}
+
+/* #3: Word-Problem Sentence Highlighter Box */
+.sentence-scan-box {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(36, 94, 168, 0.25);
+  background: rgba(36, 94, 168, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sentence-scan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--step-3);
+}
+
+.sentence-demo-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.sentence-demo-btn {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(36, 94, 168, 0.32);
+  background: var(--bg-surface);
+  color: var(--step-3);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sentence-demo-btn:hover {
+  background: var(--step-3-soft);
+}
+
+.sentence-highlight-out {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  line-height: 1.9;
+  color: var(--ink-primary);
+  word-break: break-word;
+}
+
+.sentence-highlight-out.is-hidden {
+  display: none;
+}
+
+.hl-token-num {
+  display: inline-block;
+  padding: 0 5px;
+  margin: 0 1px;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.16);
+  color: #1d4ed8;
+  font-weight: 800;
+}
+
+.hl-token-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  margin: 0 2px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.55;
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: transform var(--transition-fast);
+}
+
+.hl-token-btn:hover {
+  transform: translateY(-1px);
+}
+
+.hl-token-btn.is-concept {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  color: #92400e;
+}
+
+.hl-token-btn.is-trap {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(220, 38, 38, 0.45);
+  color: #b91c1c;
+}
+
+.sentence-trap-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: #991b1b;
+}
+
+.sentence-trap-notes.is-hidden {
+  display: none;
+}
+
+.sentence-trap-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* #5: Notebook Top Stuck Math Words Bar & Card Tag */
+.notebook-top-words {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  margin: 0 16px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(36, 94, 168, 0.26);
+  background: rgba(36, 94, 168, 0.06);
+  font-size: 0.78rem;
+}
+
+.notebook-top-words.is-hidden {
+  display: none;
+}
+
+.notebook-top-words-label {
+  font-weight: 800;
+  color: var(--step-3);
+  white-space: nowrap;
+}
+
+.nb-mathword-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(36, 94, 168, 0.12);
+  color: var(--step-3);
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.nb-mathword-miscon {
+  margin: 3px 0 0;
+  font-size: 0.73rem;
+  color: #8c4f08;
+  font-weight: 600;
 }
 
 

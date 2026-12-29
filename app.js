@@ -324,17 +324,32 @@
 
     openMathWordsBtn: document.getElementById('openMathWordsBtn'),
     openMathWordsInlineBtn: document.getElementById('openMathWordsInlineBtn'),
+    openMathTwinsInlineBtn: document.getElementById('openMathTwinsInlineBtn'),
     openMathWordsSmartMoreBtn: document.getElementById('openMathWordsSmartMoreBtn'),
     mathWordsModal: document.getElementById('mathWordsModal'),
     closeMathWordsBtn: document.getElementById('closeMathWordsBtn'),
+    toggleMathTwinsBtn: document.getElementById('toggleMathTwinsBtn'),
+    mathWordsLadderBar: document.getElementById('mathWordsLadderBar'),
+    mathWordsPrereqGroup: document.getElementById('mathWordsPrereqGroup'),
+    mathWordsNextGroup: document.getElementById('mathWordsNextGroup'),
+    mathWordsTwinsView: document.getElementById('mathWordsTwinsView'),
+    mathTwinsFilterGroup: document.getElementById('mathTwinsFilterGroup'),
+    backToMathWordsIframeBtn: document.getElementById('backToMathWordsIframeBtn'),
+    mathTwinsGrid: document.getElementById('mathTwinsGrid'),
+    mathWordsIframeWrap: document.getElementById('mathWordsIframeWrap'),
     mathWordsFrame: document.getElementById('mathWordsFrame'),
     mathWordsSmartBox: document.getElementById('mathWordsSmartBox'),
     mathWordsSmartLabel: document.getElementById('mathWordsSmartLabel'),
     mathWordsSmartChips: document.getElementById('mathWordsSmartChips'),
+    sentenceScanBox: document.getElementById('sentenceScanBox'),
+    sentenceHighlightOut: document.getElementById('sentenceHighlightOut'),
+    sentenceTrapNotes: document.getElementById('sentenceTrapNotes'),
     linkedMathWordPill: document.getElementById('linkedMathWordPill'),
     linkedMathWordTitle: document.getElementById('linkedMathWordTitle'),
     linkedMathWordMiscon: document.getElementById('linkedMathWordMiscon'),
     clearLinkedMathWordBtn: document.getElementById('clearLinkedMathWordBtn'),
+    notebookTopWordsBar: document.getElementById('notebookTopWordsBar'),
+    notebookTopWordsChips: document.getElementById('notebookTopWordsChips'),
 
     zhuyinToggleBtn: document.getElementById('zhuyinToggleBtn'),
     zhuyinToggleBadge: document.getElementById('zhuyinToggleBadge'),
@@ -2225,6 +2240,7 @@
     dom.confusedPartInput.value = cfg.confusedPart || '';
     dom.wantToKnowInput.value = cfg.wantToKnow || '';
     renderLinkedMathWordPill();
+    renderSentenceHighlight();
     renderMathWordsSmartSuggestions();
     state.userEditedPrompt = false;
     updatePromptOutput();
@@ -2563,8 +2579,45 @@
     return '🌱 探索小芽';
   }
 
+  function renderNotebookTopWords() {
+    if (!dom.notebookTopWordsBar || !dom.notebookTopWordsChips) return;
+    const counts = new Map();
+    state.mistakes.forEach((m) => {
+      const mw = m && m.linkedMathWord;
+      if (!mw || !mw.title) return;
+      const key = Number.isInteger(mw.id) ? `id_${mw.id}` : mw.title;
+      const prev = counts.get(key);
+      if (prev) prev.count += 1;
+      else counts.set(key, { mw, count: 1 });
+    });
+    const top = Array.from(counts.values())
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 3);
+    if (top.length === 0) {
+      dom.notebookTopWordsBar.classList.add('is-hidden');
+      return;
+    }
+    dom.notebookTopWordsBar.classList.remove('is-hidden');
+    dom.notebookTopWordsChips.innerHTML = '';
+    top.forEach(({ mw, count }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'math-words-smart-chip is-matched';
+      btn.title = mw.misconception
+        ? `點開重看「${mw.title}」互動動畫｜⚠️ ${mw.misconception}`
+        : `點開重看「${mw.title}」互動動畫`;
+      setUiText(btn, `📘 ${mw.title} ×${count} ▶`);
+      btn.addEventListener('click', () => {
+        if (dom.notebookModal) dom.notebookModal.classList.add('is-hidden');
+        openMathWordsDrawer({ unitId: Number.isInteger(mw.id) ? mw.id : null, term: mw.term || mw.title });
+      });
+      dom.notebookTopWordsChips.appendChild(btn);
+    });
+  }
+
   function renderNotebook() {
     updateNotebookBadge();
+    renderNotebookTopWords();
     const total = state.mistakes.length;
     const mastered = state.mistakes.filter((m) => m.mastered).length;
     const rank = getNotebookRank(total, mastered);
@@ -2608,6 +2661,20 @@
       note.className = 'nb-card-note';
       setUiText(note, noteText);
       body.appendChild(note);
+
+      if (item.linkedMathWord && item.linkedMathWord.title) {
+        const mw = item.linkedMathWord;
+        const mwTag = document.createElement('span');
+        mwTag.className = 'nb-mathword-tag';
+        setUiText(mwTag, `📘 ${mw.grade}年級・${mw.title}`);
+        body.appendChild(mwTag);
+        if (mw.misconception) {
+          const mis = document.createElement('p');
+          mis.className = 'nb-mathword-miscon';
+          setUiText(mis, `⚠️ 迷思提醒：${mw.misconception}`);
+          body.appendChild(mis);
+        }
+      }
 
       const actions = document.createElement('div');
       actions.className = 'nb-card-actions';
@@ -2659,11 +2726,30 @@
         }
         state.promptConfig.confusedPart = item.confusedPart || '';
         state.promptConfig.wantToKnow = item.wantToKnow || '';
+        state.promptConfig.linkedMathWord = item.linkedMathWord || null;
         updateActiveSubjectBadge(state.promptConfig.subject);
         syncPromptControlsToState();
         loadImageFromSource(item.imageDataUrl, `從錯題本載入：${subjName}`);
         if (dom.notebookModal) dom.notebookModal.classList.add('is-hidden');
       });
+
+      actions.appendChild(masterBtn);
+      actions.appendChild(reloadBtn);
+
+      if (item.linkedMathWord && Number.isInteger(item.linkedMathWord.id)) {
+        const mwBtn = document.createElement('button');
+        mwBtn.type = 'button';
+        mwBtn.className = 'btn btn-secondary nb-word-anim-btn';
+        setUiText(mwBtn, '📘 重看詞語動畫');
+        mwBtn.addEventListener('click', () => {
+          if (dom.notebookModal) dom.notebookModal.classList.add('is-hidden');
+          openMathWordsDrawer({
+            unitId: item.linkedMathWord.id,
+            term: item.linkedMathWord.term || item.linkedMathWord.title,
+          });
+        });
+        actions.appendChild(mwBtn);
+      }
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
@@ -2676,8 +2762,6 @@
         showToast('已從本機錯題本移除');
       });
 
-      actions.appendChild(masterBtn);
-      actions.appendChild(reloadBtn);
       actions.appendChild(delBtn);
       body.appendChild(actions);
       card.appendChild(body);
@@ -2707,6 +2791,25 @@
     const pad = (n) => String(n).padStart(2, '0');
     const dateLabel = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 
+    // Keep linked Math-Words unit, or auto-detect top matched math unit for math/auto subjects
+    let savedMathWord = state.promptConfig.linkedMathWord
+      ? { ...state.promptConfig.linkedMathWord }
+      : null;
+    if (!savedMathWord && (state.promptConfig.subject === 'math' || state.promptConfig.subject === 'auto')) {
+      const combined = `${state.promptConfig.confusedPart || ''} ${state.promptConfig.wantToKnow || ''}`.trim();
+      const topMatch = findMatchingMathWordUnits(combined)[0];
+      if (topMatch && topMatch.unit) {
+        savedMathWord = {
+          id: topMatch.unit.id,
+          grade: topMatch.unit.grade,
+          title: topMatch.unit.title,
+          term: topMatch.matchedTerm || topMatch.unit.title,
+          summary: topMatch.unit.summary || '',
+          misconception: topMatch.unit.misconception || '',
+        };
+      }
+    }
+
     const entry = {
       id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       createdAt: now.toISOString(),
@@ -2715,6 +2818,7 @@
       grade: state.promptConfig.grade,
       confusedPart: (state.promptConfig.confusedPart || '').trim(),
       wantToKnow: (state.promptConfig.wantToKnow || '').trim(),
+      linkedMathWord: savedMathWord,
       imageDataUrl: thumb.toDataURL('image/jpeg', 0.86),
       mastered: false,
     };
@@ -2725,7 +2829,11 @@
     triggerStarBurst(dom.saveMistakeBtn, 'gold');
     hopMascot();
     playEncourageCue('cue_saved_mistake');
-    showToast(`📓 已存進本機錯題本！目前共收藏 ${state.mistakes.length} 題`);
+    showToast(
+      savedMathWord
+        ? `📓 已存進錯題本並標記「${savedMathWord.title}」！共收藏 ${state.mistakes.length} 題`
+        : `📓 已存進本機錯題本！目前共收藏 ${state.mistakes.length} 題`
+    );
   }
 
   function printMistakeReviewSheet() {
@@ -2747,6 +2855,14 @@
         const subjName = (SUBJECT_CATALOG[item.subject] || SUBJECT_CATALOG.auto).name;
         const status = item.mastered ? '⭐ 已弄懂' : '📝 待複習';
         const note = item.confusedPart || item.wantToKnow || '請試著自己再算／回答一次，寫下解題想法！';
+        const mwHtml =
+          item.linkedMathWord && item.linkedMathWord.title
+            ? `<div class="sheet-mw"><strong>${fmt(`📘 對應數學詞：${item.linkedMathWord.grade}年級「${item.linkedMathWord.title}」`)}</strong>${
+                item.linkedMathWord.misconception
+                  ? ` ｜ <span>${fmt(`⚠️ 迷思提醒口訣：${item.linkedMathWord.misconception}`)}</span>`
+                  : ''
+              }</div>`
+            : '';
         return `
           <div class="sheet-item">
             <div class="sheet-head">
@@ -2757,6 +2873,7 @@
               <img src="${item.imageDataUrl}" alt="題目圖" />
               <div class="sheet-work">
                 <div class="sheet-note"><strong>${fmt('當時不懂處：')}</strong>${fmt(note)}</div>
+                ${mwHtml}
                 <div class="sheet-blank">${fmt('✍️ 段考前自我練習與驗算區：')}</div>
               </div>
             </div>
@@ -2778,8 +2895,9 @@
   .sheet-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; color: #475569; }
   .sheet-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
   .sheet-grid img { width: 100%; max-height: 240px; object-fit: contain; border: 1px solid #e2e8f0; border-radius: 8px; }
-  .sheet-note { font-size: 13px; background: #fff8ee; border: 1px solid #f5d0a9; border-radius: 8px; padding: 8px; margin-bottom: 10px; }
-  .sheet-blank { min-height: 140px; border: 1.5px dashed #94a3b8; border-radius: 8px; padding: 8px; font-size: 12px; color: #64748b; }
+  .sheet-note { font-size: 13px; background: #fff8ee; border: 1px solid #f5d0a9; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+  .sheet-mw { font-size: 12.5px; background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 8px; padding: 7px 9px; margin-bottom: 8px; }
+  .sheet-blank { min-height: 130px; border: 1.5px dashed #94a3b8; border-radius: 8px; padding: 8px; font-size: 12px; color: #64748b; }
   ruby.zy { display: inline-flex; align-items: center; vertical-align: -0.04em; margin-right: 0.08em; }
   ruby.zy rt.zy-rt { display: inline-flex !important; position: static !important; align-items: center; margin-left: 0.12em; font-size: max(8px, 0.37em); line-height: 1; }
   ruby.zy rt.zy-rt.is-neutral { flex-direction: column; }
@@ -2813,11 +2931,14 @@
   // Math-Words (看懂數學的話 1-6 年級 72 單元圖解詞典) Bidirectional Integration
   // --------------------------------------------------------------------------
   const MATH_WORDS_STARTERS = {
-    low: [0, 12, 13],      // 數數與順序、加減互逆、乘法
+    low: [0, 13, 14],      // 數數與順序、加減互逆、乘法
     mid: [22, 36, 30],     // 除法與餘數、等值分數、周長與面積初步
     high: [46, 62, 65],    // 約分擴分通分、比與比值、速率
     highschool: [46, 62, 65],
   };
+
+  let activeMathUnitId = -1;
+  let mathTwinsBand = 'all';
 
   function getDefaultMathWordsGrade() {
     const g = state.promptConfig.grade || 'mid';
@@ -2851,10 +2972,357 @@
     }
   }
 
+  // #2: 72-Unit Cross-Grade Spiral Prerequisite Ladder Bar
+  function renderMathWordsLadder(unitId) {
+    activeMathUnitId = Number.isInteger(unitId) ? unitId : -1;
+    if (!dom.mathWordsLadderBar || !dom.mathWordsPrereqGroup || !dom.mathWordsNextGroup) return;
+    const idx = Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
+    const ladder = window.MATH_WORDS_LADDER || {};
+    const entry = ladder[activeMathUnitId];
+    const isTwinsOpen = dom.mathWordsTwinsView && !dom.mathWordsTwinsView.classList.contains('is-hidden');
+
+    if (isTwinsOpen || activeMathUnitId < 0 || !entry || (!entry.prereqs.length && !entry.next.length)) {
+      dom.mathWordsLadderBar.classList.add('is-hidden');
+      return;
+    }
+
+    dom.mathWordsLadderBar.classList.remove('is-hidden');
+    dom.mathWordsPrereqGroup.innerHTML = '';
+    dom.mathWordsNextGroup.innerHTML = '';
+
+    if (entry.prereqs.length > 0) {
+      const lbl = document.createElement('span');
+      lbl.className = 'ladder-label';
+      setUiText(lbl, '⬅️ 霧煞煞先回顧基礎：');
+      dom.mathWordsPrereqGroup.appendChild(lbl);
+      entry.prereqs.forEach((pid) => {
+        const u = idx[pid];
+        if (!u) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ladder-pill';
+        btn.dataset.ladderUnitId = String(u.id);
+        btn.title = `${u.grade} 年級「${u.title}」：${u.summary || ''}`;
+        setUiText(btn, `${u.grade}年級・${u.title}`);
+        btn.addEventListener('click', () => openMathWordsDrawer({ unitId: u.id, term: u.title }));
+        dom.mathWordsPrereqGroup.appendChild(btn);
+      });
+    }
+
+    if (entry.next.length > 0) {
+      const lbl = document.createElement('span');
+      lbl.className = 'ladder-label';
+      setUiText(lbl, '➡️ 學會後可挑戰：');
+      dom.mathWordsNextGroup.appendChild(lbl);
+      entry.next.forEach((nid) => {
+        const u = idx[nid];
+        if (!u) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ladder-pill is-next';
+        btn.dataset.ladderUnitId = String(u.id);
+        btn.title = `${u.grade} 年級「${u.title}」：${u.summary || ''}`;
+        setUiText(btn, `${u.grade}年級・${u.title}`);
+        btn.addEventListener('click', () => openMathWordsDrawer({ unitId: u.id, term: u.title }));
+        dom.mathWordsNextGroup.appendChild(btn);
+      });
+    }
+  }
+
+  // #1: 12 Pairs of Easily Confused Math Words Side-by-Side Comparison View
+  function renderMathTwinsGrid(band = 'all', highlightTwinId = '') {
+    if (!dom.mathTwinsGrid) return;
+    const twins = Array.isArray(window.MATH_WORDS_TWINS) ? window.MATH_WORDS_TWINS : [];
+    mathTwinsBand = band || 'all';
+
+    if (dom.mathTwinsFilterGroup) {
+      dom.mathTwinsFilterGroup.querySelectorAll('.twins-filter-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.twinBand === mathTwinsBand);
+      });
+    }
+
+    const filtered = mathTwinsBand === 'all' ? twins : twins.filter((t) => t.band === mathTwinsBand);
+    dom.mathTwinsGrid.innerHTML = '';
+
+    let highlightEl = null;
+    filtered.forEach((twin) => {
+      const card = document.createElement('article');
+      card.className = `twin-card${highlightTwinId && twin.id === highlightTwinId ? ' is-highlighted' : ''}`;
+      card.dataset.twinId = twin.id;
+
+      const head = document.createElement('div');
+      head.className = 'twin-card-head';
+      const h4 = document.createElement('h4');
+      setUiText(h4, `⚡ ${twin.title}`);
+      const bTag = document.createElement('span');
+      bTag.className = 'twin-band-tag';
+      setUiText(bTag, twin.gradeLabel);
+      head.appendChild(h4);
+      head.appendChild(bTag);
+      card.appendChild(head);
+
+      const pairGrid = document.createElement('div');
+      pairGrid.className = 'twin-pair-grid';
+      [twin.left, twin.right].forEach((side) => {
+        const box = document.createElement('div');
+        box.className = 'twin-side';
+        const sh = document.createElement('div');
+        sh.className = 'twin-side-head';
+        const st = document.createElement('strong');
+        setUiText(st, side.label);
+        const tg = document.createElement('span');
+        tg.className = 'twin-side-tag';
+        setUiText(tg, side.tag);
+        sh.appendChild(st);
+        sh.appendChild(tg);
+        box.appendChild(sh);
+
+        const svgWrap = document.createElement('div');
+        svgWrap.className = 'twin-side-svg';
+        svgWrap.innerHTML = side.svg || '';
+        box.appendChild(svgWrap);
+
+        const desc = document.createElement('p');
+        setUiText(desc, side.desc);
+        box.appendChild(desc);
+        pairGrid.appendChild(box);
+      });
+      card.appendChild(pairGrid);
+
+      const mantra = document.createElement('div');
+      mantra.className = 'twin-mantra';
+      setUiText(mantra, `💡 秒記口訣：${twin.mantra}`);
+      card.appendChild(mantra);
+
+      const actions = document.createElement('div');
+      actions.className = 'twin-card-actions';
+
+      const leftBtn = document.createElement('button');
+      leftBtn.type = 'button';
+      leftBtn.className = 'btn btn-secondary';
+      setUiText(leftBtn, `▶ 玩「${twin.left.term}」動畫`);
+      leftBtn.addEventListener('click', () => {
+        openMathWordsDrawer({ unitId: twin.left.unitId, term: twin.left.term });
+      });
+      actions.appendChild(leftBtn);
+
+      if (twin.right.unitId !== twin.left.unitId || twin.right.term !== twin.left.term) {
+        const rightBtn = document.createElement('button');
+        rightBtn.type = 'button';
+        rightBtn.className = 'btn btn-secondary';
+        setUiText(rightBtn, `▶ 玩「${twin.right.term}」動畫`);
+        rightBtn.addEventListener('click', () => {
+          openMathWordsDrawer({ unitId: twin.right.unitId, term: twin.right.term });
+        });
+        actions.appendChild(rightBtn);
+      }
+
+      const sendBtn = document.createElement('button');
+      sendBtn.type = 'button';
+      sendBtn.className = 'btn btn-cobalt';
+      setUiText(sendBtn, '✨ 帶這組迷思回主畫面問 Gemini');
+      sendBtn.addEventListener('click', () => {
+        const idx = Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
+        const unit = idx[twin.left.unitId] || { id: twin.left.unitId, grade: getDefaultMathWordsGrade() };
+        applyMathWordFromIframe({
+          id: twin.left.unitId,
+          grade: unit.grade || getDefaultMathWordsGrade(),
+          title: twin.title,
+          term: twin.title,
+          summary: twin.mantra,
+          misconception: twin.misconception,
+        });
+      });
+      actions.appendChild(sendBtn);
+
+      card.appendChild(actions);
+      dom.mathTwinsGrid.appendChild(card);
+      if (highlightTwinId && twin.id === highlightTwinId) highlightEl = card;
+    });
+
+    if (highlightEl) {
+      setTimeout(() => {
+        try {
+          highlightEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (_) {}
+      }, 60);
+    }
+  }
+
+  function setMathWordsTwinsMode(show, band = null, highlightTwinId = '') {
+    if (!dom.mathWordsTwinsView || !dom.mathWordsIframeWrap) return;
+    const isShow = !!show;
+    dom.mathWordsTwinsView.classList.toggle('is-hidden', !isShow);
+    dom.mathWordsIframeWrap.classList.toggle('is-hidden', isShow);
+    if (dom.toggleMathTwinsBtn) {
+      dom.toggleMathTwinsBtn.classList.toggle('is-active', isShow);
+      dom.toggleMathTwinsBtn.setAttribute('aria-pressed', String(isShow));
+      setUiText(dom.toggleMathTwinsBtn, isShow ? '📘 回到 72 單元詞典' : '⚡ 12 對易混詞比一比');
+    }
+    if (isShow) {
+      syncMathWordsIframe({ stop: true });
+      if (dom.mathWordsLadderBar) dom.mathWordsLadderBar.classList.add('is-hidden');
+      const targetBand = band || (highlightTwinId ? 'all' : mathTwinsBand);
+      renderMathTwinsGrid(targetBand, highlightTwinId);
+    } else {
+      renderMathWordsLadder(activeMathUnitId);
+    }
+  }
+
+  function openMathTwinsDrawer({ band = 'all', highlightTwinId = '' } = {}) {
+    if (!dom.mathWordsModal) return;
+    stopSpeaking();
+    dom.mathWordsModal.classList.remove('is-hidden');
+    setMathWordsTwinsMode(true, band, highlightTwinId);
+  }
+
+  // #3: Word-Problem Sentence Math-Word Highlighter
+  function renderSentenceHighlight() {
+    if (!dom.sentenceHighlightOut || !dom.sentenceTrapNotes) return;
+    const raw = (state.promptConfig.confusedPart || '').trim();
+    if (!raw || raw.length < 3) {
+      dom.sentenceHighlightOut.classList.add('is-hidden');
+      dom.sentenceTrapNotes.classList.add('is-hidden');
+      return;
+    }
+
+    const traps = Array.isArray(window.MATH_WORDS_TRAPS) ? window.MATH_WORDS_TRAPS : [];
+    const idx = Array.isArray(window.MATH_WORDS_INDEX) ? window.MATH_WORDS_INDEX : [];
+
+    // Build non-overlapping match spans: prioritize Traps > 72-Unit Concepts (>=2 chars) > Numbers+Units
+    const candidates = [];
+    traps.forEach((t) => {
+      if (!t.phrase) return;
+      let pos = raw.indexOf(t.phrase);
+      while (pos !== -1) {
+        candidates.push({
+          start: pos,
+          end: pos + t.phrase.length,
+          text: t.phrase,
+          kind: 'trap',
+          priority: 300 + t.phrase.length,
+          unitId: t.unitId,
+          twinId: t.twinId || '',
+          note: t.note,
+        });
+        pos = raw.indexOf(t.phrase, pos + t.phrase.length);
+      }
+    });
+
+    idx.forEach((u) => {
+      const kws = [u.title, ...(u.keywords || [])];
+      kws.forEach((kw) => {
+        if (!kw || kw.length < 2) return;
+        let pos = raw.indexOf(kw);
+        while (pos !== -1) {
+          candidates.push({
+            start: pos,
+            end: pos + kw.length,
+            text: kw,
+            kind: 'concept',
+            priority: 200 + kw.length,
+            unitId: u.id,
+            unitTitle: u.title,
+            unitGrade: u.grade,
+            note: u.misconception || u.summary,
+          });
+          pos = raw.indexOf(kw, pos + kw.length);
+        }
+      });
+    });
+
+    const numRe = /\d+(?:\.\d+|\/\d+)?\s*(?:顆|個|人|袋|盒|片|元|角|分|秒|小時|分鐘|公尺|公分|毫米|公里|公斤|公克|公升|毫升|平方公分|立方公分|倍|折|%|組|份|枝|張|票)?/g;
+    let m;
+    while ((m = numRe.exec(raw)) !== null) {
+      if (!m[0]) break;
+      candidates.push({
+        start: m.index,
+        end: m.index + m[0].length,
+        text: m[0],
+        kind: 'num',
+        priority: 100 + m[0].length,
+      });
+    }
+
+    // Greedy non-overlapping selection by highest priority, then earliest start
+    candidates.sort((a, b) => b.priority - a.priority || a.start - b.start);
+    const chosen = [];
+    const overlaps = (a, b) => a.start < b.end && b.start < a.end;
+    for (const c of candidates) {
+      if (!chosen.some((x) => overlaps(x, c))) chosen.push(c);
+    }
+
+    const hasMathSignal = chosen.some((c) => c.kind === 'trap' || c.kind === 'concept');
+    if (!hasMathSignal) {
+      dom.sentenceHighlightOut.classList.add('is-hidden');
+      dom.sentenceTrapNotes.classList.add('is-hidden');
+      return;
+    }
+
+    chosen.sort((a, b) => a.start - b.start);
+    dom.sentenceHighlightOut.classList.remove('is-hidden');
+    dom.sentenceHighlightOut.innerHTML = '';
+
+    let cursor = 0;
+    const seenTraps = new Map();
+    chosen.forEach((sp) => {
+      if (sp.start > cursor) {
+        dom.sentenceHighlightOut.appendChild(document.createTextNode(raw.slice(cursor, sp.start)));
+      }
+      if (sp.kind === 'num') {
+        const numSpan = document.createElement('span');
+        numSpan.className = 'hl-token-num';
+        numSpan.textContent = sp.text;
+        dom.sentenceHighlightOut.appendChild(numSpan);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `hl-token-btn ${sp.kind === 'trap' ? 'is-trap' : 'is-concept'}`;
+        btn.textContent = sp.text;
+        btn.title = sp.kind === 'trap'
+          ? `🔴 ${sp.note}（點擊看圖解／易混詞對比）`
+          : `🟠 ${sp.unitGrade}年級「${sp.unitTitle}」：${sp.note || '點擊看互動動畫'}`;
+        btn.addEventListener('click', () => {
+          if (sp.kind === 'trap' && sp.twinId) {
+            openMathTwinsDrawer({ band: 'all', highlightTwinId: sp.twinId });
+          } else {
+            openMathWordsDrawer({ unitId: sp.unitId, term: sp.text });
+          }
+        });
+        dom.sentenceHighlightOut.appendChild(btn);
+        if (sp.kind === 'trap' && !seenTraps.has(sp.text)) {
+          seenTraps.set(sp.text, sp);
+        }
+      }
+      cursor = sp.end;
+    });
+    if (cursor < raw.length) {
+      dom.sentenceHighlightOut.appendChild(document.createTextNode(raw.slice(cursor)));
+    }
+
+    if (seenTraps.size > 0) {
+      dom.sentenceTrapNotes.classList.remove('is-hidden');
+      dom.sentenceTrapNotes.innerHTML = '';
+      Array.from(seenTraps.values())
+        .slice(0, 3)
+        .forEach((tr) => {
+          const row = document.createElement('div');
+          row.className = 'sentence-trap-item';
+          const span = document.createElement('span');
+          setUiText(span, `🔴 「${tr.text}」${tr.note}`);
+          row.appendChild(span);
+          dom.sentenceTrapNotes.appendChild(row);
+        });
+    } else {
+      dom.sentenceTrapNotes.classList.add('is-hidden');
+    }
+  }
+
   function openMathWordsDrawer({ unitId = null, term = '', grade = null, query = '' } = {}) {
     if (!dom.mathWordsModal || !dom.mathWordsFrame) return;
     stopSpeaking();
     dom.mathWordsModal.classList.remove('is-hidden');
+    setMathWordsTwinsMode(false);
 
     const syncPayload = {
       theme: getCurrentThemeKey(),
@@ -2863,9 +3331,11 @@
     if (Number.isInteger(unitId) && unitId >= 0) {
       syncPayload.unitId = unitId;
       if (term) syncPayload.term = term;
+      renderMathWordsLadder(unitId);
     } else {
       syncPayload.grade = Number.isInteger(grade) ? grade : getDefaultMathWordsGrade();
       if (query) syncPayload.query = query;
+      renderMathWordsLadder(-1);
     }
 
     if (!state.mathWordsFrameLoaded) {
@@ -3436,6 +3906,7 @@
     dom.confusedPartInput.addEventListener('input', (e) => {
       state.promptConfig.confusedPart = e.target.value;
       state.userEditedPrompt = false;
+      renderSentenceHighlight();
       renderMathWordsSmartSuggestions();
       updatePromptOutput();
     });
@@ -3465,6 +3936,7 @@
         dom.confusedPartInput.value = '';
         dom.wantToKnowInput.value = '';
         renderLinkedMathWordPill();
+        renderSentenceHighlight();
         renderMathWordsSmartSuggestions();
         state.userEditedPrompt = false;
         updatePromptOutput();
@@ -3484,8 +3956,23 @@
         }
         state.promptConfig[propKey] = inputEl.value;
         state.userEditedPrompt = false;
+        renderSentenceHighlight();
         renderMathWordsSmartSuggestions();
         updatePromptOutput();
+      });
+    });
+
+    document.querySelectorAll('.sentence-demo-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sentence = btn.dataset.demoSentence || '';
+        if (!sentence) return;
+        dom.confusedPartInput.value = sentence;
+        state.promptConfig.confusedPart = sentence;
+        state.userEditedPrompt = false;
+        renderSentenceHighlight();
+        renderMathWordsSmartSuggestions();
+        updatePromptOutput();
+        showToast('🔍 已自動標出句中的數量、數學詞與陷阱詞！點高亮字可直接看動畫');
       });
     });
 
@@ -3624,8 +4111,45 @@
     if (dom.openMathWordsInlineBtn) {
       dom.openMathWordsInlineBtn.addEventListener('click', () => openMathWordsDrawer());
     }
+    if (dom.openMathTwinsInlineBtn) {
+      dom.openMathTwinsInlineBtn.addEventListener('click', () => {
+        const g = state.promptConfig.grade;
+        const band = g === 'low' || g === 'mid' || g === 'high' ? g : 'all';
+        openMathTwinsDrawer({ band });
+      });
+    }
     if (dom.openMathWordsSmartMoreBtn) {
       dom.openMathWordsSmartMoreBtn.addEventListener('click', () => openMathWordsDrawer());
+    }
+    if (dom.toggleMathTwinsBtn) {
+      dom.toggleMathTwinsBtn.addEventListener('click', () => {
+        const isCurrentlyOpen = dom.mathWordsTwinsView && !dom.mathWordsTwinsView.classList.contains('is-hidden');
+        if (isCurrentlyOpen) {
+          if (!state.mathWordsFrameLoaded) {
+            openMathWordsDrawer();
+          } else {
+            setMathWordsTwinsMode(false);
+          }
+        } else {
+          setMathWordsTwinsMode(true, mathTwinsBand);
+        }
+      });
+    }
+    if (dom.backToMathWordsIframeBtn) {
+      dom.backToMathWordsIframeBtn.addEventListener('click', () => {
+        if (!state.mathWordsFrameLoaded) {
+          openMathWordsDrawer();
+        } else {
+          setMathWordsTwinsMode(false);
+        }
+      });
+    }
+    if (dom.mathTwinsFilterGroup) {
+      dom.mathTwinsFilterGroup.querySelectorAll('.twins-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          renderMathTwinsGrid(btn.dataset.twinBand || 'all');
+        });
+      });
     }
     if (dom.closeMathWordsBtn) {
       dom.closeMathWordsBtn.addEventListener('click', closeMathWordsDrawer);
@@ -3646,6 +4170,8 @@
           } catch (_) {}
           state.mathWordsPendingSync = null;
         }
+      } else if (msg.type === 'MATH_WORDS_UNIT_CHANGED') {
+        renderMathWordsLadder(Number.isInteger(msg.unitId) ? msg.unitId : -1);
       } else if (msg.type === 'MATH_WORDS_SEND_TO_TUTOR' && msg.payload) {
         applyMathWordFromIframe(msg.payload);
       }

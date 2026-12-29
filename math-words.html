@@ -5214,6 +5214,13 @@ langHome();
     } else {
       sendBar.classList.remove("is-visible");
     }
+    try {
+      window.parent.postMessage({
+        type: "MATH_WORDS_UNIT_CHANGED",
+        unitId: payload ? payload.id : -1,
+        grade: payload ? payload.grade : (typeof grade !== "undefined" ? Number(grade) : null)
+      }, "*");
+    } catch (_) {}
   }
 
   function emitSendToTutor() {
