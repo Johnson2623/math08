@@ -31,32 +31,53 @@
       <div class="header-right">
         <ol class="stepper" aria-label="學習步驟">
           <li id="stepNav1" class="step-item is-active">
-            <span class="step-num">1</span>選科上傳／拍照
+            <span class="step-num">1</span>拍題目
           </li>
           <li id="stepNav2" class="step-item">
-            <span class="step-num">2</span>修圖下載
+            <span class="step-num">2</span>框題下載
           </li>
           <li id="stepNav3" class="step-item">
-            <span class="step-num">3</span>複製 Prompt 問 AI
+            <span class="step-num">3</span>去 Gemini 看動畫
           </li>
         </ol>
         <button type="button" id="zhuyinToggleBtn" class="zhuyin-toggle-btn" aria-pressed="false" data-no-zhuyin="true" title="切換全站國小一、二年級國語課本式字右直排注音">
           ㄅㄆㄇ 注音 <span id="zhuyinToggleBadge" class="zhuyin-toggle-badge">關</span>
         </button>
+        <button type="button" id="openMathWordsBtn" class="btn btn-sm math-words-trigger-btn" aria-haspopup="dialog" title="開啟 1–6 年級「看懂數學的話」72 單元互動圖解詞典">
+          📘 數學詞典
+        </button>
         <button type="button" id="openNotebookBtn" class="btn btn-sm notebook-trigger-btn" aria-haspopup="dialog" title="開啟本機我的錯題本與學習星星">
           📓 錯題本 <span id="notebookCountBadge" class="notebook-count-badge" data-no-zhuyin="true">0</span>
         </button>
-        <button type="button" id="openMathWordsBtn" class="btn btn-sm math-words-trigger-btn" aria-haspopup="dialog" title="開啟 1–6 年級「看懂數學的話」72 單元互動圖解詞典">
-          📘 看懂數學的話
-        </button>
-        <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="護眼色彩模式">
-          <button type="button" class="theme-btn is-active" data-theme-val="warm" aria-pressed="true" title="溫暖紙本護眼配色">☀️ 紙本</button>
-          <button type="button" class="theme-btn" data-theme-val="mint" aria-pressed="false" title="低疲勞護眼薄荷配色">🌿 護眼</button>
-          <button type="button" class="theme-btn" data-theme-val="contrast" aria-pressed="false" title="高對比清晰模式（投影／色覺友善）">👁️ 高對比</button>
+        <div class="settings-menu-wrap" id="settingsMenuWrap">
+          <button type="button" id="settingsMenuBtn" class="btn btn-sm settings-trigger-btn" aria-haspopup="true" aria-expanded="false" aria-controls="settingsPopover" title="開啟護眼配色、家長／老師進階模式與操作手冊">
+            ⚙️ 設定
+          </button>
+          <div id="settingsPopover" class="settings-popover is-hidden" role="menu" aria-label="介面與護眼設定">
+            <div class="settings-group">
+              <div class="settings-group-label">護眼色彩主題</div>
+              <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="護眼色彩模式">
+                <button type="button" class="theme-btn is-active" data-theme-val="warm" aria-pressed="true" title="溫暖紙本護眼配色">☀️ 紙本</button>
+                <button type="button" class="theme-btn" data-theme-val="mint" aria-pressed="false" title="低疲勞護眼薄荷配色">🌿 護眼</button>
+                <button type="button" class="theme-btn" data-theme-val="contrast" aria-pressed="false" title="高對比清晰模式（投影／色覺友善）">👁️ 高對比</button>
+              </div>
+            </div>
+            <div class="settings-group">
+              <div class="settings-group-label">介面繁簡模式</div>
+              <button type="button" id="settingsModeToggleBtn" class="btn btn-secondary btn-sm settings-full-btn" aria-pressed="true">
+                👨‍🏫 展開家長／老師進階設定
+              </button>
+            </div>
+            <div class="settings-group settings-group-row">
+              <button type="button" id="openManualBtn" class="btn btn-secondary btn-sm settings-full-btn" aria-haspopup="dialog">
+                📖 操作手冊
+              </button>
+              <button type="button" id="resetLaunchCheckBtn" class="btn btn-ghost btn-sm settings-full-btn" title="重新開啟前往 Gemini 前的 3 秒防呆核對小卡">
+                🚦 重設出發提醒
+              </button>
+            </div>
+          </div>
         </div>
-        <button type="button" id="openManualBtn" class="btn btn-sm manual-trigger-btn" aria-haspopup="dialog">
-          📖 手冊
-        </button>
       </div>
     </div>
   </header>
@@ -125,6 +146,13 @@
         <span class="legend-item"><span class="legend-swatch swatch-mark"></span>紅筆／還原</span>
       </div>
     </div>
+
+    <!-- Mobile 3-Step Wizard Tabs (matching 國中全科圖解小幫手: no endless vertical scrolling on phones!) -->
+    <nav id="mobileStepTabs" class="mobile-step-tabs" role="tablist" aria-label="手機三步驟操作分頁">
+      <button type="button" class="mobile-step-tab is-active" data-mobile-step="photo" aria-selected="true">1. 📸 拍題修圖</button>
+      <button type="button" class="mobile-step-tab" data-mobile-step="setup" aria-selected="false">2. 🎯 年級與卡關</button>
+      <button type="button" class="mobile-step-tab" data-mobile-step="launch" aria-selected="false">3. 🚀 前往 Gemini</button>
+    </nav>
 
     <div class="workspace-grid">
       <!-- LEFT PANEL: Step 1 & 2 Subject Field + Image Upload + Interactive Editor -->
@@ -424,8 +452,9 @@
         </div>
 
         <div class="panel-body">
-          <!-- Target AI Selector -->
-          <div class="form-section">
+          <div class="mobile-setup-only">
+          <!-- Target AI Selector (collapsed in Kid Focus Mode since Gemini is default) -->
+          <div class="form-section parent-only-section">
             <div class="form-label">
               <span>1. 你要問哪一個 AI 老師？</span>
               <span class="form-label-hint">自動最佳化圖形與動畫指令</span>
@@ -449,8 +478,8 @@
           <!-- Grade Level Selector -->
           <div class="form-section">
             <div class="form-label">
-              <span>2. 學生年級</span>
-              <span class="form-label-hint">調整講解語氣與視覺難度</span>
+              <span>選擇年級</span>
+              <span class="form-label-hint">自動調整講解語氣、注音與動畫難度</span>
             </div>
             <div class="choice-grid cols-2" id="gradeGroup" role="radiogroup" aria-label="學生年級">
               <button type="button" class="choice-pill" data-group="grade" data-value="low" aria-pressed="false">
@@ -472,18 +501,28 @@
             </div>
           </div>
 
-          <!-- Low-Grade Simple Focus Mode Banner (Auto-collapses advanced settings for Grade 1-2) -->
-          <div id="simpleModeBar" class="simple-mode-bar">
+          <!-- Kid Focus Mode vs Parent/Teacher Advanced Mode Banner -->
+          <div id="simpleModeBar" class="simple-mode-bar is-simple-active">
             <div class="simple-mode-info">
-              <span id="simpleModeTitle" class="simple-mode-title">🧸 低年級專注簡易模式</span>
-              <span id="simpleModeDesc" class="simple-mode-desc">收合進階選項，只留大按鈕讓小朋友獨立操作</span>
+              <span id="simpleModeTitle" class="simple-mode-title">🧒 兒童專注模式（預設開啟）</span>
+              <span id="simpleModeDesc" class="simple-mode-desc">已套用不暴雷互動動畫與知識急救站！小朋友選好卡關貼紙就能出發看動畫</span>
             </div>
-            <button type="button" id="toggleSimpleModeBtn" class="btn btn-secondary btn-sm simple-mode-btn" aria-expanded="true">
-              🧸 切換簡易模式
+            <button type="button" id="toggleSimpleModeBtn" class="btn btn-secondary btn-sm simple-mode-btn" aria-expanded="false">
+              👨‍🏫 家長／老師進階設定
             </button>
           </div>
 
-          <div id="advancedSettingsGroup" class="advanced-settings-group">
+          <!-- Compact Math-Words Shortcut Bar (visible in Kid Focus Mode when advanced settings are collapsed) -->
+          <div id="kidMathWordsQuickBar" class="kid-mathwords-bar" role="region" aria-label="數學詞典快速入口">
+            <button type="button" id="kidOpenMathWordsBtn" class="math-words-inline-btn" title="免等 AI！直接用離線互動動畫看懂 1–6 年級 72 個數學詞語">
+              📘 看懂數學的話（72 動畫）
+            </button>
+            <button type="button" id="kidOpenMathTwinsBtn" class="math-words-twins-btn" title="並排看懂國小最容易搞混的 12 對數學詞（如平分vs分裝、周長vs面積）">
+              ⚡ 12 對易混詞比一比
+            </button>
+          </div>
+
+          <div id="advancedSettingsGroup" class="advanced-settings-group is-collapsed">
           <!-- Question Detection Mode & Guidance Strictness (Bopomofo-ready pill chips + synced selects) -->
           <div class="form-section">
             <div class="form-label">
@@ -642,13 +681,13 @@
           </div>
           </div>
 
-          <!-- Student Confusion & Curiosity Expression Fields -->
+          <!-- Student Confusion & Curiosity Expression Fields (Upgraded with 6 One-Tap Sticker Cards + Big Mic!) -->
           <div class="form-section">
             <div class="form-label">
-              <span>7. 💬 哪裡不懂？最想知道什麼？（選填）</span>
+              <span>💬 我哪裡卡住了？（點貼紙免打字！）</span>
               <div class="form-label-actions">
                 <button type="button" class="mini-voice-btn" data-voice-clip="help_inquiry" data-voice-label="🔊 教你怎麼說" title="聽大姊姊引導你怎麼表達卡住的地方">🔊 教你怎麼說</button>
-                <button type="button" id="clearInquiryBtn" class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:0.75rem;">清空欄位</button>
+                <button type="button" id="clearInquiryBtn" class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:0.75rem;">清空</button>
               </div>
             </div>
 
@@ -661,33 +700,73 @@
                 <button type="button" id="clearLinkedMathWordBtn" class="linked-mathword-clear" title="移除已連結的數學詞語與迷思提醒">✕ 移除</button>
               </div>
 
-              <div class="inquiry-field">
-                <div class="inquiry-label is-confused">
-                  <label for="confusedPartInput">🤔 我哪裡看不懂／卡住了？</label>
-                  <button type="button" id="voiceConfusedBtn" class="voice-btn" data-voice-target="confused" title="使用麥克風直接說出不懂的地方">🎤 用說的</button>
-                </div>
-                <textarea id="confusedPartInput" class="inquiry-textarea is-confused" rows="2" placeholder="例如：看不懂題目裡「剩下」「餘數」「通分」的意思、或直接貼上／念出一句題目自動幫你標出數學詞！"></textarea>
-                <div class="quick-tags" aria-label="快速填入不懂的地方">
-                  <button type="button" class="quick-tag" data-target="confused" data-phrase="我看不懂題目在問什麼。">+ 看不懂題意</button>
-                  <button type="button" class="quick-tag" data-target="confused" data-phrase="我不知道第一步該怎麼開始。">+ 不知第一步怎麼做</button>
-                  <button type="button" class="quick-tag" data-target="confused" data-phrase="這幾個選項看起來都很像，我分不清楚差別。">+ 選項分不出來</button>
-                  <button type="button" class="quick-tag" data-target="confused" data-phrase="我做到一半卡住了，不知道接下來要怎麼算。">+ 做到一半卡住</button>
-                </div>
+              <!-- Upgrade 4: 6 One-Tap Kid Math Stuck Sticker Cards -->
+              <div class="kid-stuck-grid" id="kidStuckGrid" role="group" aria-label="快速點選卡關原因貼紙">
+                <button type="button" class="kid-stuck-card" data-stuck-id="meaning" data-stuck-phrase="我看不懂題目在問什麼，請先幫我畫圖講解題目意思！" aria-pressed="false">
+                  <span class="kid-stuck-emoji" aria-hidden="true">😵</span>
+                  <span class="kid-stuck-label">題目字看不懂</span>
+                </button>
+                <button type="button" class="kid-stuck-card" data-stuck-id="equation" data-stuck-phrase="我不知道這題第一步要怎麼列算式，請用圖形提示我！" aria-pressed="false">
+                  <span class="kid-stuck-emoji" aria-hidden="true">✏️</span>
+                  <span class="kid-stuck-label">不知怎麼列算式</span>
+                </button>
+                <button type="button" class="kid-stuck-card" data-stuck-id="operation" data-stuck-phrase="我分不清楚這題要用加、減、乘還是除，請畫圖帶我判斷！" aria-pressed="false">
+                  <span class="kid-stuck-emoji" aria-hidden="true">🔀</span>
+                  <span class="kid-stuck-label">搞混＋－×÷</span>
+                </button>
+                <button type="button" class="kid-stuck-card" data-stuck-id="fraction" data-stuck-phrase="我搞不太懂題目裡的分數或小數，請用切披薩或長條圖帶我看！" aria-pressed="false">
+                  <span class="kid-stuck-emoji" aria-hidden="true">🍕</span>
+                  <span class="kid-stuck-label">分數／小數卡住</span>
+                </button>
+                <button type="button" class="kid-stuck-card" data-stuck-id="unit" data-stuck-phrase="題目裡的單位（長度、重量、時間或容量）我不會換算，請先幫我複習換算！" aria-pressed="false">
+                  <span class="kid-stuck-emoji" aria-hidden="true">📏</span>
+                  <span class="kid-stuck-label">單位不會換算</span>
+                </button>
+                <button type="button" class="kid-stuck-card" data-stuck-id="check" data-stuck-phrase="這題我自己算過了，請不要直接說答案，一步步帶我檢查看我哪裡算對或算錯！" aria-pressed="false">
+                  <span class="kid-stuck-emoji" aria-hidden="true">✅</span>
+                  <span class="kid-stuck-label">算完了幫我檢查</span>
+                </button>
               </div>
 
-              <div class="inquiry-field">
-                <div class="inquiry-label is-curious">
-                  <label for="wantToKnowInput">💡 我最想知道／想弄懂什麼？</label>
-                  <button type="button" id="voiceWantBtn" class="voice-btn" data-voice-target="want" title="使用麥克風直接說出想知道什麼">🎤 用說的</button>
+              <!-- Prominent Kid Voice Speak Button -->
+              <button type="button" id="kidVoiceSpeakBtn" class="kid-voice-big-btn" data-voice-target="confused" title="按一下直接用嘴巴說出不懂的地方，系統自動幫你轉成文字">
+                <span class="kid-voice-mic-icon" aria-hidden="true">🎤</span>
+                <span>按一下用說的告訴 AI 老師（免打字！）</span>
+              </button>
+
+              <!-- Collapsible Manual Typing Box (auto-expanded in Parent/Teacher mode or on demand) -->
+              <details id="manualTypingDetails" class="manual-typing-details">
+                <summary class="manual-typing-summary">⌨️ 想自己打字、或貼上題目句子自動抓數學詞？點這裡展開</summary>
+                <div class="manual-typing-body">
+                  <div class="inquiry-field">
+                    <div class="inquiry-label is-confused">
+                      <label for="confusedPartInput">🤔 我哪裡看不懂／卡住了？</label>
+                      <button type="button" id="voiceConfusedBtn" class="voice-btn" data-voice-target="confused" title="使用麥克風直接說出不懂的地方">🎤 用說的</button>
+                    </div>
+                    <textarea id="confusedPartInput" class="inquiry-textarea is-confused" rows="2" placeholder="例如：看不懂題目裡「剩下」「餘數」「通分」的意思、或直接貼上／念出一句題目自動幫你標出數學詞！"></textarea>
+                    <div class="quick-tags" aria-label="快速填入不懂的地方">
+                      <button type="button" class="quick-tag" data-target="confused" data-phrase="我看不懂題目在問什麼。">+ 看不懂題意</button>
+                      <button type="button" class="quick-tag" data-target="confused" data-phrase="我不知道第一步該怎麼開始。">+ 不知第一步怎麼做</button>
+                      <button type="button" class="quick-tag" data-target="confused" data-phrase="這幾個選項看起來都很像，我分不清楚差別。">+ 選項分不出來</button>
+                      <button type="button" class="quick-tag" data-target="confused" data-phrase="我做到一半卡住了，不知道接下來要怎麼算。">+ 做到一半卡住</button>
+                    </div>
+                  </div>
+
+                  <div class="inquiry-field">
+                    <div class="inquiry-label is-curious">
+                      <label for="wantToKnowInput">💡 我最想知道／想弄懂什麼？</label>
+                      <button type="button" id="voiceWantBtn" class="voice-btn" data-voice-target="want" title="使用麥克風直接說出想知道什麼">🎤 用說的</button>
+                    </div>
+                    <textarea id="wantToKnowInput" class="inquiry-textarea" rows="2" placeholder="例如：想知道為什麼要用這個方法、想看圖形怎麼切開、想知道這個名詞或成語的意思..."></textarea>
+                    <div class="quick-tags" aria-label="快速填入想知道什麼">
+                      <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想知道「為什麼」要這樣算／這樣推論。">+ 想知道為什麼</button>
+                      <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想先看一個更簡單的圖形動畫示範。">+ 看簡單動畫示範</button>
+                      <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想弄懂這題背後用到的課本觀念或名詞。">+ 弄懂背後觀念</button>
+                      <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="請用更簡單白話的說法，字不要太多。">+ 更白話字少一點</button>
+                    </div>
+                  </div>
                 </div>
-                <textarea id="wantToKnowInput" class="inquiry-textarea" rows="2" placeholder="例如：想知道為什麼要用這個方法、想看圖形怎麼切開、想知道這個名詞或成語的意思..."></textarea>
-                <div class="quick-tags" aria-label="快速填入想知道什麼">
-                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想知道「為什麼」要這樣算／這樣推論。">+ 想知道為什麼</button>
-                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想先看一個更簡單的圖形動畫示範。">+ 看簡單動畫示範</button>
-                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="我想弄懂這題背後用到的課本觀念或名詞。">+ 弄懂背後觀念</button>
-                  <button type="button" class="quick-tag is-curious" data-target="want" data-phrase="請用更簡單白話的說法，字不要太多。">+ 更白話字少一點</button>
-                </div>
-              </div>
+              </details>
 
               <!-- #3: Word-Problem Sentence Math-Word Highlighter -->
               <div id="sentenceScanBox" class="sentence-scan-box" aria-label="題目句子自動抓數學詞">
@@ -713,11 +792,44 @@
               </div>
             </div>
           </div>
+          </div><!-- /.mobile-setup-only -->
 
-          <!-- Generated Prompt Output -->
-          <div class="prompt-output-card">
+          <div class="mobile-launch-only">
+          <!-- Upgrade 1: Friendly Kid Magic Card + Prominent Above-the-Fold Gemini CTA -->
+          <div id="kidPromptSummaryCard" class="kid-prompt-summary-card" role="region" aria-label="動畫提問魔法卡狀態">
+            <div class="kid-prompt-summary-head">
+              <div class="kid-prompt-summary-title">
+                <span>✨ 動畫提問魔法卡已準備好！</span>
+                <span id="kidPromptSummaryChips" class="kid-prompt-summary-chips"></span>
+              </div>
+              <button type="button" id="toggleRawPromptBtn" class="btn btn-ghost btn-sm" aria-expanded="false">👁️ 查看指令文字</button>
+            </div>
+            <p class="kid-prompt-summary-desc">已自動要求 AI 老師用彩色圖形和動畫一步步引導，絕對不偷看全部答案！</p>
+          </div>
+
+          <!-- Action Buttons (Promoted RIGHT ABOVE raw prompt preview so kids see it immediately!) -->
+          <div class="prompt-cta-bar">
+            <button type="button" id="launchGeminiBtn" class="btn btn-cobalt btn-lg btn-default-cta" aria-label="複製並前往 Gemini（內定選項）">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              🚀 複製並前往 Gemini 看動畫 ↗
+              <span class="default-cta-badge">內定</span>
+            </button>
+
+            <div class="ai-launch-row">
+              <button type="button" id="copyPromptBtn" class="btn btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                僅複製指令
+              </button>
+              <button type="button" id="launchChatgptBtn" class="btn btn-secondary">
+                複製並前往 ChatGPT ↗
+              </button>
+            </div>
+          </div>
+
+          <!-- Generated Prompt Output (collapsed by default in Kid Focus Mode, visible on demand or in Parent/Teacher mode) -->
+          <div id="promptOutputCard" class="prompt-output-card">
             <div class="prompt-output-head">
-              <strong>專屬提問 Prompt</strong>
+              <strong>專屬提問 Prompt（進階檢視）</strong>
               <div class="prompt-head-right">
                 <div class="density-toggle" id="promptDensityToggle" role="group" aria-label="Prompt 精簡或完整模式">
                   <button type="button" class="density-btn is-active" data-density="compact" aria-pressed="true" title="免費版 Gemini Canvas 首選：強制輸出可預覽 HTML＋靜態 SVG，避免空白或變純文字">⚡ 精簡高命中</button>
@@ -727,25 +839,6 @@
               </div>
             </div>
             <textarea id="promptPreview" aria-label="產生的 AI 學習 Prompt"></textarea>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="prompt-cta-bar">
-            <button type="button" id="launchGeminiBtn" class="btn btn-cobalt btn-lg btn-default-cta" aria-label="複製並前往 Gemini（內定選項）">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              複製並前往 Gemini ↗
-              <span class="default-cta-badge">內定</span>
-            </button>
-
-            <div class="ai-launch-row">
-              <button type="button" id="copyPromptBtn" class="btn btn-secondary">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                僅複製 Prompt
-              </button>
-              <button type="button" id="launchChatgptBtn" class="btn btn-secondary">
-                複製並前往 ChatGPT ↗
-              </button>
-            </div>
           </div>
 
           <!-- Mid-Session Rescue Quick-Copy Chips -->
@@ -762,8 +855,8 @@
             </div>
           </div>
 
-          <!-- Teacher / Parent Class Preset Link Share -->
-          <button type="button" id="sharePresetBtn" class="btn btn-secondary btn-sm share-preset-btn" title="複製帶有目前年級、科目、主題與設定的專屬連結分享給班級學生">
+          <!-- Teacher / Parent Class Preset Link Share (Parent/Teacher mode) -->
+          <button type="button" id="sharePresetBtn" class="btn btn-secondary btn-sm share-preset-btn parent-only-section" title="複製帶有目前年級、科目、主題與設定的專屬連結分享給班級學生">
             🔗 複製老師／家長班級預設連結（自動帶入目前年級、科目與配色）
           </button>
 
@@ -775,10 +868,11 @@
             </div>
             <ol class="guide-steps">
               <li>在左邊選擇科目（或保持「<strong>AI 自動判斷</strong>」），上傳並裁切題目後按<strong>「下載整理好的題目圖」</strong>。</li>
-              <li>直接按下上方內定按鈕<strong>「複製並前往 Gemini ↗」</strong>；在 Gemini 輸入框下方務必開啟 <strong>「工具 → Canvas」</strong>，貼上圖片與 Prompt 送出！</li>
+              <li>直接按下上方內定按鈕<strong>「複製並前往 Gemini 看動畫 ↗」</strong>；在 Gemini 輸入框下方務必開啟 <strong>「工具 → Canvas」</strong>，貼上圖片與指令送出！</li>
               <li><strong>若開了 Canvas 沒看到圖形</strong>：① 請點 Canvas 右上角從「<strong>程式碼（Code）</strong>」切換為<strong>「預覽（Preview）」</strong>；② 若出現純文字文件或空白圖框，直接點上方<strong>「🖼️ Canvas 沒顯示圖形！立刻修復」</strong>貼給 Gemini 即可立刻重畫！</li>
             </ol>
           </div>
+          </div><!-- /.mobile-launch-only -->
         </div>
       </section>
     </div>
@@ -1073,6 +1167,89 @@
         <iframe id="mathWordsFrame" class="math-words-iframe" title="看懂數學的話 1–6 年級互動圖解詞典"></iframe>
       </div>
     </div>
+  </div>
+
+  <!-- Upgrade 2: Pre-Launch 3-Step Checklist Modal (prevents forgetting upload or opening Canvas!) -->
+  <div id="geminiLaunchModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="geminiLaunchModalTitle">
+    <div class="modal-card launch-check-card">
+      <div class="modal-header launch-check-head">
+        <div>
+          <h3 id="geminiLaunchModalTitle">🚀 出發去 Gemini 前，3 秒核對一下！</h3>
+          <p class="launch-check-sub">照這 3 步做，免費版 Gemini 就能變出彩色互動教學動畫！</p>
+        </div>
+        <button type="button" id="closeLaunchModalBtn" class="btn btn-ghost btn-sm" aria-label="關閉核對視窗">✕</button>
+      </div>
+
+      <div class="launch-check-body">
+        <!-- Check 1: Question Image Status -->
+        <div id="launchCheckImgCard" class="launch-check-item is-warn">
+          <div class="launch-check-icon" id="launchCheckImgIcon" aria-hidden="true">🖼️</div>
+          <div class="launch-check-text">
+            <strong id="launchCheckImgTitle">① 還沒下載這張題目圖喔！</strong>
+            <span id="launchCheckImgDesc">先存到手機或電腦裡，等一下進 Gemini 才能按「＋」傳給 AI 老師看</span>
+          </div>
+          <button type="button" id="launchQuickDownloadBtn" class="btn btn-amber btn-sm">📥 先點我下載</button>
+        </div>
+
+        <!-- Check 2: Prompt Copied Status -->
+        <div class="launch-check-item is-ok">
+          <div class="launch-check-icon" aria-hidden="true">✅</div>
+          <div class="launch-check-text">
+            <strong>② 動畫提問指令已自動複製好了！</strong>
+            <span>已經放進你的剪貼簿，進 Gemini 直接按「貼上」就好</span>
+          </div>
+        </div>
+
+        <!-- Check 3: Critical 3-Tap Visual Reminder inside Free Gemini -->
+        <div class="launch-check-item is-critical">
+          <div class="launch-check-critical-top">
+            <strong>③ 進入免費版 Gemini 必做 3 下（超重要！）</strong>
+            <button type="button" id="launchChecklistVoiceBtn" class="mini-voice-btn" data-voice-clip="guide_gemini_canvas" data-voice-label="🔊 聽大姊姊提醒" title="聽大姊姊語音提醒怎麼在 Gemini 開 Canvas">🔊 聽大姊姊提醒</button>
+          </div>
+          <div class="launch-mini-steps" aria-label="Gemini 內 3 步驟圖示">
+            <div class="launch-mini-step">
+              <span class="lms-num">1</span>
+              <span class="lms-title">點左下角「＋」</span>
+              <span class="lms-sub">上傳剛才的題目圖</span>
+            </div>
+            <span class="lms-arrow" aria-hidden="true">➜</span>
+            <div class="launch-mini-step is-canvas-must">
+              <span class="lms-num">2</span>
+              <span class="lms-title">點「工具 → Canvas」</span>
+              <span class="lms-badge-must">必開！沒開只出純文字</span>
+            </div>
+            <span class="lms-arrow" aria-hidden="true">➜</span>
+            <div class="launch-mini-step">
+              <span class="lms-num">3</span>
+              <span class="lms-title">輸入框按「貼上」</span>
+              <span class="lms-sub">送出就能玩互動動畫</span>
+            </div>
+          </div>
+        </div>
+
+        <label class="launch-skip-row">
+          <input type="checkbox" id="skipLaunchChecklistCb" />
+          <span>我已經很熟了，下次按了直接打開 Gemini（可在右上角「⚙️ 設定」重新開啟）</span>
+        </label>
+      </div>
+
+      <div class="modal-footer launch-check-footer">
+        <button type="button" id="cancelLaunchModalBtn" class="btn btn-secondary btn-sm">先回去改一下</button>
+        <button type="button" id="confirmGoGeminiBtn" class="btn btn-cobalt btn-lg launch-go-btn">
+          🚀 準備好了！馬上打開 Gemini ↗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrade 3: Mobile / Tablet Sticky Single-Action Bottom Bar -->
+  <div id="mobileStickyCta" class="mobile-sticky-cta" data-stage="1" role="region" aria-label="手機版快速下一步按鈕">
+    <button type="button" id="mobileStickyMainBtn" class="btn btn-primary btn-lg mobile-sticky-main-btn">
+      📷 第 1 步：拍題目／選照片
+    </button>
+    <button type="button" id="mobileStickyCamBtn" class="btn btn-amber btn-lg mobile-sticky-cam-btn" title="直接開啟相機拍照">
+      📸 拍照
+    </button>
   </div>
 
   <!-- Toast Feedback -->

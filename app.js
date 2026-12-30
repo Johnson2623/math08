@@ -164,7 +164,9 @@
     recognition: null,
     voiceTarget: null,
     zhuyinUiEnabled: false,
-    simpleMode: false,
+    simpleMode: true,
+    hasExportedImage: false,
+    selectedStuckIds: new Set(),
     cropCount: 0,
     currentStage: 1,
     speakingTarget: null,
@@ -368,11 +370,41 @@
     promptPanel: document.getElementById('promptPanel'),
     activeSubjectBadge: document.getElementById('activeSubjectBadge'),
 
+    // Elementary UX Upgrades 1–4 DOM refs
+    settingsMenuWrap: document.getElementById('settingsMenuWrap'),
+    settingsMenuBtn: document.getElementById('settingsMenuBtn'),
+    settingsPopover: document.getElementById('settingsPopover'),
+    settingsModeToggleBtn: document.getElementById('settingsModeToggleBtn'),
+    resetLaunchCheckBtn: document.getElementById('resetLaunchCheckBtn'),
+    kidOpenMathWordsBtn: document.getElementById('kidOpenMathWordsBtn'),
+    kidOpenMathTwinsBtn: document.getElementById('kidOpenMathTwinsBtn'),
+    kidStuckGrid: document.getElementById('kidStuckGrid'),
+    kidVoiceSpeakBtn: document.getElementById('kidVoiceSpeakBtn'),
+    manualTypingDetails: document.getElementById('manualTypingDetails'),
+    kidPromptSummaryChips: document.getElementById('kidPromptSummaryChips'),
+    toggleRawPromptBtn: document.getElementById('toggleRawPromptBtn'),
+    promptOutputCard: document.getElementById('promptOutputCard'),
+    geminiLaunchModal: document.getElementById('geminiLaunchModal'),
+    closeLaunchModalBtn: document.getElementById('closeLaunchModalBtn'),
+    cancelLaunchModalBtn: document.getElementById('cancelLaunchModalBtn'),
+    launchCheckImgCard: document.getElementById('launchCheckImgCard'),
+    launchCheckImgIcon: document.getElementById('launchCheckImgIcon'),
+    launchCheckImgTitle: document.getElementById('launchCheckImgTitle'),
+    launchCheckImgDesc: document.getElementById('launchCheckImgDesc'),
+    launchQuickDownloadBtn: document.getElementById('launchQuickDownloadBtn'),
+    skipLaunchChecklistCb: document.getElementById('skipLaunchChecklistCb'),
+    confirmGoGeminiBtn: document.getElementById('confirmGoGeminiBtn'),
+    mobileStickyCta: document.getElementById('mobileStickyCta'),
+    mobileStickyMainBtn: document.getElementById('mobileStickyMainBtn'),
+    mobileStickyCamBtn: document.getElementById('mobileStickyCamBtn'),
+    mobileStepTabs: document.getElementById('mobileStepTabs'),
+
     toast: document.getElementById('toast'),
   };
 
   const THEME_STORAGE_KEY = 'elem_tutor_color_theme_v1';
   const ZHUYIN_STORAGE_KEY = 'elem_tutor_zhuyin_ui_v1';
+  const LAUNCH_SKIP_STORAGE_KEY = 'elem_tutor_skip_launch_checklist_v1';
   const SIMPLE_STORAGE_KEY = 'elem_tutor_simple_mode_v1';
   const AUTO_CUE_STORAGE_KEY = 'elem_tutor_auto_voice_cues_v1';
   const NOTEBOOK_FALLBACK_KEY = 'elem_tutor_mistakes_fallback_v1';
@@ -520,22 +552,36 @@
       dom.toggleSimpleModeBtn.setAttribute('aria-expanded', String(!state.simpleMode));
       setUiText(
         dom.toggleSimpleModeBtn,
-        state.simpleMode ? '⚙️ 展開進階設定' : '🧸 切換簡易模式'
+        state.simpleMode ? '👨‍🏫 家長／老師進階設定' : '🧒 切回兒童專注模式'
+      );
+    }
+    if (dom.settingsModeToggleBtn) {
+      dom.settingsModeToggleBtn.setAttribute('aria-pressed', String(state.simpleMode));
+      setUiText(
+        dom.settingsModeToggleBtn,
+        state.simpleMode ? '👨‍🏫 展開家長／老師進階設定' : '🧒 切回兒童專注模式'
       );
     }
     if (dom.simpleModeTitle) {
       setUiText(
         dom.simpleModeTitle,
-        state.simpleMode ? '🧸 已開啟：低年級專注簡易模式' : '🧸 低年級專注簡易模式'
+        state.simpleMode ? '🧒 兒童專注模式（預設開啟）' : '👨‍🏫 家長／老師進階模式'
       );
     }
     if (dom.simpleModeDesc) {
       setUiText(
         dom.simpleModeDesc,
         state.simpleMode
-          ? '已自動套用最佳防暴雷、課本注音、語音朗讀與知識急救站！小朋友直接往下按複製即可'
-          : '收合進階選項，只留大按鈕讓小朋友獨立操作'
+          ? '已套用不暴雷互動動畫與知識急救站！小朋友選好卡關貼紙就能出發看動畫'
+          : '已展開所有細部設定與完整提問文字，小朋友操作時可隨時切回兒童專注模式'
       );
+    }
+    if (dom.manualTypingDetails) {
+      if (!state.simpleMode) {
+        dom.manualTypingDetails.open = true;
+      } else if (!state.promptConfig.confusedPart && !state.promptConfig.wantToKnow) {
+        dom.manualTypingDetails.open = false;
+      }
     }
     try {
       localStorage.setItem(SIMPLE_STORAGE_KEY, state.simpleMode ? 'on' : 'off');
@@ -545,8 +591,8 @@
     if (notify) {
       showToast(
         state.simpleMode
-          ? '🧸 已切換低年級專注簡易模式（進階選項已收合，家長可隨時展開）'
-          : '⚙️ 已展開完整進階設定'
+          ? '🧒 已切回兒童專注模式（畫面清爽好操作，家長隨時可從右上角設定展開進階）'
+          : '👨‍🏫 已展開家長／老師進階設定與完整指令區'
       );
     }
   }
@@ -554,9 +600,9 @@
   function loadSimpleMode() {
     try {
       const saved = localStorage.getItem(SIMPLE_STORAGE_KEY);
-      state.simpleMode = saved === 'on';
+      state.simpleMode = saved === null ? true : saved === 'on';
     } catch (_) {
-      state.simpleMode = false;
+      state.simpleMode = true;
     }
   }
 
@@ -903,6 +949,22 @@
     if (dom.downloadImageBtn) dom.downloadImageBtn.classList.toggle('is-next-focus', stage === 2);
     if (dom.launchGeminiBtn) dom.launchGeminiBtn.classList.toggle('is-next-focus', stage === 3);
 
+    // Upgrade 3: Sync mobile/tablet sticky bottom single-action bar
+    if (dom.mobileStickyCta && dom.mobileStickyMainBtn) {
+      dom.mobileStickyCta.dataset.stage = String(stage);
+      dom.mobileStickyMainBtn.classList.remove('btn-primary', 'btn-amber', 'btn-cobalt');
+      if (stage === 1) {
+        dom.mobileStickyMainBtn.classList.add('btn-primary');
+        setUiText(dom.mobileStickyMainBtn, '🖼️ 第 1 步：選題目照片');
+      } else if (stage === 2) {
+        dom.mobileStickyMainBtn.classList.add('btn-amber');
+        setUiText(dom.mobileStickyMainBtn, '📥 第 2 步：下載整理好的題目圖');
+      } else {
+        dom.mobileStickyMainBtn.classList.add('btn-cobalt');
+        setUiText(dom.mobileStickyMainBtn, '🚀 第 3 步：出發去 Gemini 看動畫 ↗');
+      }
+    }
+
     if (stage !== prevStage) {
       hopMascot();
     }
@@ -996,6 +1058,7 @@
       overlayCtx.clearRect(0, 0, w, h);
 
       state.hasImage = true;
+      state.hasExportedImage = false;
       state.originalDataUrl = baseCanvas.toDataURL('image/png');
       state.history = [];
       state.usedHighlight = false;
@@ -1793,6 +1856,8 @@
     link.click();
     document.body.removeChild(link);
 
+    state.hasExportedImage = true;
+    updateLaunchChecklistStatus();
     updateStepper(3);
     showToast(`已下載 ${filename}`);
   }
@@ -1810,6 +1875,8 @@
       const out = buildExportCanvas();
       const blob = await new Promise((resolve) => out.toBlob(resolve, 'image/png'));
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      state.hasExportedImage = true;
+      updateLaunchChecklistStatus();
       updateStepper(3);
       showToast('已複製圖片！可以直接到 Gemini 或 ChatGPT 貼上');
     } catch (_) {
@@ -2181,10 +2248,79 @@
     return out.join('\n');
   }
 
+  function renderKidPromptSummary() {
+    if (!dom.kidPromptSummaryChips) return;
+    const cfg = state.promptConfig;
+    const gradeLabels = {
+      low: '低年級（含注音）',
+      mid: '中年級',
+      high: '高年級',
+      highschool: '高三以下',
+    };
+    const subjInfo = SUBJECT_CATALOG[cfg.subject] || SUBJECT_CATALOG.auto;
+    const chips = [
+      gradeLabels[cfg.grade] || '中年級',
+      subjInfo.short || 'AI 自動判斷',
+    ];
+    if (state.selectedStuckIds && state.selectedStuckIds.size > 0) {
+      chips.push(`已點 ${state.selectedStuckIds.size} 張卡關貼紙`);
+    }
+    if (cfg.linkedMathWord && cfg.linkedMathWord.title) {
+      chips.push(`已連結：${cfg.linkedMathWord.title}`);
+    }
+    dom.kidPromptSummaryChips.innerHTML = '';
+    chips.forEach((txt) => {
+      const sp = document.createElement('span');
+      sp.className = 'kid-summary-chip';
+      setUiText(sp, txt);
+      dom.kidPromptSummaryChips.appendChild(sp);
+    });
+  }
+
+  function updateLaunchChecklistStatus() {
+    if (!dom.launchCheckImgCard) return;
+    dom.launchCheckImgCard.classList.remove('is-ok', 'is-warn');
+    if (state.hasImage && !state.hasExportedImage) {
+      dom.launchCheckImgCard.classList.add('is-warn');
+      if (dom.launchCheckImgIcon) dom.launchCheckImgIcon.textContent = '⚠️';
+      setUiText(dom.launchCheckImgTitle, '① 還沒下載這張題目圖喔！');
+      setUiText(dom.launchCheckImgDesc, '先點右方橘色按鈕存好圖片，等一下進 Gemini 才能按「＋」傳給 AI 老師看');
+      if (dom.launchQuickDownloadBtn) dom.launchQuickDownloadBtn.classList.remove('is-hidden');
+    } else if (state.hasImage && state.hasExportedImage) {
+      dom.launchCheckImgCard.classList.add('is-ok');
+      if (dom.launchCheckImgIcon) dom.launchCheckImgIcon.textContent = '✅';
+      setUiText(dom.launchCheckImgTitle, '① 題目圖片已經準備好了！');
+      setUiText(dom.launchCheckImgDesc, '剛才已經下載或複製好題目圖囉，進 Gemini 按「＋」上傳就可以');
+      if (dom.launchQuickDownloadBtn) dom.launchQuickDownloadBtn.classList.add('is-hidden');
+    } else {
+      dom.launchCheckImgCard.classList.add('is-ok');
+      if (dom.launchCheckImgIcon) dom.launchCheckImgIcon.textContent = 'ℹ️';
+      setUiText(dom.launchCheckImgTitle, '① 目前沒有上傳題目圖（可直接貼文字問）');
+      setUiText(dom.launchCheckImgDesc, '如果有考卷照片，也可以先回去拍照上傳再問 AI 老師喔');
+      if (dom.launchQuickDownloadBtn) dom.launchQuickDownloadBtn.classList.add('is-hidden');
+    }
+  }
+
+  function openGeminiLaunchModal() {
+    if (!dom.geminiLaunchModal) {
+      window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+      return;
+    }
+    updateLaunchChecklistStatus();
+    if (dom.skipLaunchChecklistCb) dom.skipLaunchChecklistCb.checked = false;
+    dom.geminiLaunchModal.classList.remove('is-hidden');
+  }
+
+  function closeGeminiLaunchModal() {
+    stopSpeaking();
+    if (dom.geminiLaunchModal) dom.geminiLaunchModal.classList.add('is-hidden');
+  }
+
   function updatePromptOutput() {
     const prompt = buildTutorPrompt();
     dom.promptPreview.value = prompt;
     setUiText(dom.promptCharCount, `${prompt.length} 字`);
+    renderKidPromptSummary();
   }
 
   function syncPromptControlsToState() {
@@ -3791,12 +3927,9 @@
           if (!state.zhuyinUiEnabled) applyZhuyinUi(true, false);
           applySimpleMode(true, false);
           playEncourageCue('cue_simple_on');
-          showToast('已為低年級自動開啟「🧸 簡易模式、ㄅㄆㄇ 課本注音、🔊 語音朗讀」');
-        } else if (group === 'grade' && val !== 'low') {
-          if (state.simpleMode) applySimpleMode(false, false);
-          if (val === 'highschool') {
-            showToast('已切換「高三(含)以下各科」：支援國小至高中全科題目與 108 課綱圖解動畫引導');
-          }
+          showToast('已為低年級自動開啟「🧒 兒童專注模式、ㄅㄆㄇ 課本注音、🔊 語音朗讀」');
+        } else if (group === 'grade' && val === 'highschool') {
+          showToast('已切換「高三(含)以下各科」：支援國小至高中全科題目與 108 課綱圖解動畫引導');
         }
         state.userEditedPrompt = false;
         syncPromptControlsToState();
@@ -4004,15 +4137,24 @@
       setUiText(dom.promptCharCount, `${dom.promptPreview.value.length} 字`);
     });
 
-    // Prompt Copy & Launch Buttons
+    // Prompt Copy & Launch Buttons (Upgrade 2: Pre-Launch 3-Step Checklist Modal for Gemini!)
     dom.copyPromptBtn.addEventListener('click', copyPromptText);
-    dom.launchGeminiBtn.addEventListener('click', () => {
+    dom.launchGeminiBtn.addEventListener('click', async () => {
       if (state.promptConfig.aiTarget !== 'gemini') {
         state.promptConfig.aiTarget = 'gemini';
         syncPromptControlsToState();
         savePreferences();
       }
-      copyAndOpenAI('https://gemini.google.com/app', 'Gemini');
+      let skipCheck = false;
+      try {
+        skipCheck = localStorage.getItem(LAUNCH_SKIP_STORAGE_KEY) === '1';
+      } catch (_) {}
+      if (skipCheck) {
+        copyAndOpenAI('https://gemini.google.com/app', 'Gemini');
+      } else {
+        await copyPromptText();
+        openGeminiLaunchModal();
+      }
     });
     dom.launchChatgptBtn.addEventListener('click', () => {
       if (state.promptConfig.aiTarget !== 'chatgpt') {
@@ -4023,8 +4165,183 @@
       copyAndOpenAI('https://chatgpt.com/', 'ChatGPT');
     });
 
+    // Upgrade 2: Pre-Launch 3-Step Checklist Modal actions
+    if (dom.closeLaunchModalBtn) dom.closeLaunchModalBtn.addEventListener('click', closeGeminiLaunchModal);
+    if (dom.cancelLaunchModalBtn) dom.cancelLaunchModalBtn.addEventListener('click', closeGeminiLaunchModal);
+    if (dom.geminiLaunchModal) {
+      dom.geminiLaunchModal.addEventListener('click', (e) => {
+        if (e.target === dom.geminiLaunchModal) closeGeminiLaunchModal();
+      });
+    }
+    if (dom.launchQuickDownloadBtn) {
+      dom.launchQuickDownloadBtn.addEventListener('click', () => {
+        downloadEditedImage();
+      });
+    }
+    if (dom.confirmGoGeminiBtn) {
+      dom.confirmGoGeminiBtn.addEventListener('click', () => {
+        if (dom.skipLaunchChecklistCb && dom.skipLaunchChecklistCb.checked) {
+          try { localStorage.setItem(LAUNCH_SKIP_STORAGE_KEY, '1'); } catch (_) {}
+        }
+        closeGeminiLaunchModal();
+        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+        showToast('已開啟 Gemini！記得點「＋」傳圖 ＋「工具 → Canvas」＋ 貼上送出！');
+      });
+    }
+
+    // Upgrade 3: Header Settings Popover menu
+    const closeSettingsPopover = () => {
+      if (!dom.settingsPopover || !dom.settingsMenuBtn) return;
+      dom.settingsPopover.classList.add('is-hidden');
+      dom.settingsMenuBtn.setAttribute('aria-expanded', 'false');
+    };
+    if (dom.settingsMenuBtn && dom.settingsPopover) {
+      dom.settingsMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = dom.settingsPopover.classList.contains('is-hidden');
+        dom.settingsPopover.classList.toggle('is-hidden', !willOpen);
+        dom.settingsMenuBtn.setAttribute('aria-expanded', String(willOpen));
+      });
+      document.addEventListener('click', (e) => {
+        if (dom.settingsMenuWrap && !dom.settingsMenuWrap.contains(e.target)) {
+          closeSettingsPopover();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeSettingsPopover();
+          closeGeminiLaunchModal();
+        }
+      });
+    }
+    if (dom.settingsModeToggleBtn) {
+      dom.settingsModeToggleBtn.addEventListener('click', () => {
+        applySimpleMode(!state.simpleMode, true);
+        closeSettingsPopover();
+      });
+    }
+    if (dom.resetLaunchCheckBtn) {
+      dom.resetLaunchCheckBtn.addEventListener('click', () => {
+        try { localStorage.removeItem(LAUNCH_SKIP_STORAGE_KEY); } catch (_) {}
+        closeSettingsPopover();
+        showToast('🚦 已重新開啟前往 Gemini 前的「3 秒防呆核對小卡」！');
+      });
+    }
+
+    // Upgrade 1: Kid Focus Mode shortcuts (Math-Words + Raw Prompt Peek)
+    if (dom.kidOpenMathWordsBtn) {
+      dom.kidOpenMathWordsBtn.addEventListener('click', () => openMathWordsDrawer());
+    }
+    if (dom.kidOpenMathTwinsBtn) {
+      dom.kidOpenMathTwinsBtn.addEventListener('click', () => openMathWordsTwinsView());
+    }
+    if (dom.toggleRawPromptBtn && dom.promptOutputCard) {
+      dom.toggleRawPromptBtn.addEventListener('click', () => {
+        const willShow = !dom.promptOutputCard.classList.contains('is-kid-peek');
+        dom.promptOutputCard.classList.toggle('is-kid-peek', willShow);
+        dom.toggleRawPromptBtn.setAttribute('aria-expanded', String(willShow));
+        setUiText(dom.toggleRawPromptBtn, willShow ? '🙈 收起指令文字' : '👁️ 查看指令文字');
+      });
+    }
+
+    // Upgrade 4: 6 One-Tap Math Stuck Sticker Cards + Large Kid Mic Button
+    if (dom.kidStuckGrid) {
+      dom.kidStuckGrid.querySelectorAll('.kid-stuck-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.dataset.stuckId;
+          const phrase = card.dataset.stuckPhrase || '';
+          const willSelect = !state.selectedStuckIds.has(id);
+          if (willSelect) state.selectedStuckIds.add(id);
+          else state.selectedStuckIds.delete(id);
+          card.classList.toggle('is-selected', willSelect);
+          card.setAttribute('aria-pressed', String(willSelect));
+
+          // Sync selected sticker phrases into confusedPartInput cleanly
+          let cur = (dom.confusedPartInput.value || '').trim();
+          if (willSelect) {
+            if (!cur.includes(phrase)) {
+              cur = cur ? `${cur} ${phrase}` : phrase;
+            }
+          } else if (phrase) {
+            cur = cur.replace(phrase, '').replace(/\s{2,}/g, ' ').trim();
+          }
+          dom.confusedPartInput.value = cur;
+          state.promptConfig.confusedPart = cur;
+          state.userEditedPrompt = false;
+          updatePromptOutput();
+          renderSentenceHighlight();
+          renderMathWordsSmartSuggestions();
+          savePreferences();
+          if (willSelect) {
+            showToast(`已點選卡關貼紙：「${extractCleanText(card.querySelector('.kid-stuck-label'))}」`);
+          }
+        });
+      });
+    }
+    if (dom.clearInquiryBtn && dom.kidStuckGrid) {
+      dom.clearInquiryBtn.addEventListener('click', () => {
+        state.selectedStuckIds.clear();
+        dom.kidStuckGrid.querySelectorAll('.kid-stuck-card').forEach((c) => {
+          c.classList.remove('is-selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        renderKidPromptSummary();
+      });
+    }
+    if (dom.kidVoiceSpeakBtn) {
+      dom.kidVoiceSpeakBtn.addEventListener('click', () => {
+        if (dom.manualTypingDetails) dom.manualTypingDetails.open = true;
+        toggleVoiceInput('confused');
+      });
+    }
+
+    // Mobile 3-Step Wizard Tabs (matching 國中全科圖解小幫手 scrolling behavior)
+    const setMobileStep = (step, scrollTop = false) => {
+      const valid = ['photo', 'setup', 'launch'].includes(step) ? step : 'photo';
+      document.body.dataset.mobileTab = valid;
+      if (dom.mobileStepTabs) {
+        dom.mobileStepTabs.querySelectorAll('.mobile-step-tab').forEach((b) => {
+          const on = b.dataset.mobileStep === valid;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+      }
+      if (scrollTop && window.innerWidth <= 768) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    setMobileStep('photo', false);
+    if (dom.mobileStepTabs) {
+      dom.mobileStepTabs.querySelectorAll('.mobile-step-tab').forEach((btn) => {
+        btn.addEventListener('click', () => setMobileStep(btn.dataset.mobileStep, true));
+      });
+    }
+
+    // Upgrade 3: Mobile / Tablet Sticky Bottom Single-Action Bar
+    if (dom.mobileStickyMainBtn) {
+      dom.mobileStickyMainBtn.addEventListener('click', () => {
+        if (state.currentStage <= 1) {
+          setMobileStep('photo', true);
+          dom.pickFileBtn.click();
+        } else if (state.currentStage === 2) {
+          downloadEditedImage();
+          if (window.innerWidth <= 768) setMobileStep('launch', true);
+        } else {
+          if (window.innerWidth <= 768) setMobileStep('launch', true);
+          dom.launchGeminiBtn.click();
+        }
+      });
+    }
+    if (dom.mobileStickyCamBtn) {
+      dom.mobileStickyCamBtn.addEventListener('click', () => {
+        setMobileStep('photo', true);
+        openCamera();
+      });
+    }
+
     // Interactive Operation Manual Modal
     const openManual = () => {
+      closeSettingsPopover();
       if (dom.manualModal) dom.manualModal.classList.remove('is-hidden');
     };
     const closeManual = () => {

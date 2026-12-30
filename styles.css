@@ -1063,20 +1063,31 @@ button {
 
 .crop-handle {
   position: absolute;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--accent-amber);
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  border: 3px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36);
   pointer-events: auto;
   touch-action: none;
 }
 
-.crop-handle[data-handle="nw"] { top: -9px; left: -9px; cursor: nwse-resize; }
-.crop-handle[data-handle="ne"] { top: -9px; right: -9px; cursor: nesw-resize; }
-.crop-handle[data-handle="sw"] { bottom: -9px; left: -9px; cursor: nesw-resize; }
-.crop-handle[data-handle="se"] { bottom: -9px; right: -9px; cursor: nwse-resize; }
+.crop-handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.crop-handle[data-handle="nw"] { top: -12px; left: -12px; cursor: nwse-resize; }
+.crop-handle[data-handle="ne"] { top: -12px; right: -12px; cursor: nesw-resize; }
+.crop-handle[data-handle="sw"] { bottom: -12px; left: -12px; cursor: nesw-resize; }
+.crop-handle[data-handle="se"] { bottom: -12px; right: -12px; cursor: nwse-resize; }
 
 /* Adjustments Accordion / Panel */
 .adjustments-panel {
@@ -3769,6 +3780,670 @@ html[data-theme="mint"] .twin-mantra {
   font-weight: 600;
 }
 
+/* ============================================================================
+   Elementary UX Upgrades 1–4
+   (Kid Focus Mode Default, Settings Popover, 6 Math Stuck Sticker Cards,
+    Pre-Launch 3-Step Checklist Modal, Sticky Mobile Single-Action Bar)
+   ============================================================================ */
 
+/* --- Upgrade 3: Clean Header Settings Popover --- */
+.settings-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
 
+.settings-trigger-btn {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  color: var(--ink-primary);
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.settings-trigger-btn:hover,
+.settings-trigger-btn[aria-expanded="true"] {
+  border-color: var(--step-3);
+  background: var(--step-3-soft);
+  color: var(--step-3);
+}
+
+.settings-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 286px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-popover.is-hidden {
+  display: none !important;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-group-row {
+  flex-direction: row;
+  gap: 8px;
+}
+
+.settings-group-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.settings-popover .theme-switcher {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.settings-popover .theme-btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.settings-full-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* --- Upgrade 1: Kid Focus Mode vs Parent/Teacher Advanced Mode --- */
+html[data-simple="on"] .parent-only-section {
+  display: none !important;
+}
+
+html[data-simple="on"] #subjectSelect {
+  display: none !important;
+}
+
+html[data-simple="on"] .subject-bar-hint {
+  display: none !important;
+}
+
+.kid-mathwords-bar {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--step-3-soft);
+  border: 1.5px solid rgba(36, 94, 168, 0.25);
+}
+
+html[data-simple="on"] .kid-mathwords-bar {
+  display: flex;
+}
+
+.kid-mathwords-bar .math-words-inline-btn,
+.kid-mathwords-bar .math-words-twins-btn {
+  flex: 1 1 170px;
+  justify-content: center;
+  min-height: 40px;
+  font-size: 0.86rem;
+}
+
+/* Kid-Friendly Magic Prompt Card (hides raw 1200-char textarea in Kid Focus Mode unless peeked) */
+.kid-prompt-summary-card {
+  display: none;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--step-3-soft), var(--bg-surface));
+  border: 1.5px solid rgba(36, 94, 168, 0.28);
+}
+
+html[data-simple="on"] .kid-prompt-summary-card {
+  display: block;
+}
+
+html[data-simple="on"] #promptOutputCard:not(.is-kid-peek) {
+  display: none !important;
+}
+
+.kid-prompt-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kid-prompt-summary-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--step-3);
+}
+
+.kid-prompt-summary-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.kid-summary-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid rgba(36, 94, 168, 0.28);
+  color: var(--ink-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.kid-prompt-summary-desc {
+  margin: 6px 0 0;
+  font-size: 0.81rem;
+  color: var(--ink-secondary);
+}
+
+/* --- Upgrade 4: 6 One-Tap Math Stuck Sticker Cards + Large Kid Mic Button --- */
+.kid-stuck-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.kid-stuck-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 68px;
+  padding: 9px 8px;
+  border-radius: 14px;
+  border: 2px solid var(--border-soft);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.kid-stuck-card:hover {
+  border-color: var(--step-2);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(212, 122, 18, 0.14);
+}
+
+.kid-stuck-card.is-selected {
+  border-color: var(--step-2);
+  background: var(--step-2-soft);
+  box-shadow: 0 4px 14px rgba(212, 122, 18, 0.22);
+}
+
+.kid-stuck-card.is-selected::after {
+  content: "✓";
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--step-2);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kid-stuck-emoji {
+  font-size: 1.38rem;
+  line-height: 1;
+}
+
+.kid-stuck-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.kid-voice-big-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 16px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--step-1);
+  background: var(--step-1-soft);
+  color: var(--step-1);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.kid-voice-big-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(27, 122, 110, 0.2);
+}
+
+.kid-voice-big-btn.is-listening {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #b91c1c;
+  animation: pulse-mic 1.1s ease-in-out infinite;
+}
+
+@keyframes pulse-mic {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+  50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+}
+
+.kid-voice-mic-icon {
+  font-size: 1.2rem;
+}
+
+.manual-typing-details {
+  margin-bottom: 10px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-page);
+  padding: 8px 10px;
+}
+
+.manual-typing-summary {
+  cursor: pointer;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.manual-typing-summary::-webkit-details-marker {
+  display: none;
+}
+
+.manual-typing-details[open] .manual-typing-summary {
+  margin-bottom: 10px;
+  color: var(--step-3);
+}
+
+/* --- Upgrade 2: Pre-Launch 3-Step Checklist Modal --- */
+.launch-check-card {
+  max-width: 640px;
+  width: min(94vw, 640px);
+}
+
+.launch-check-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.launch-check-head h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  color: var(--step-3);
+}
+
+.launch-check-sub {
+  margin: 3px 0 0;
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+}
+
+.launch-check-body {
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.launch-check-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-soft);
+  background: var(--bg-page);
+}
+
+.launch-check-item.is-ok {
+  border-color: rgba(27, 122, 110, 0.45);
+  background: var(--step-1-soft);
+}
+
+.launch-check-item.is-warn {
+  border-color: rgba(212, 122, 18, 0.65);
+  background: var(--step-2-soft);
+}
+
+.launch-check-item.is-critical {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  border-color: #f97316;
+  background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+}
+
+.launch-check-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.launch-check-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.launch-check-text strong {
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+}
+
+.launch-check-text span {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.launch-check-critical-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #9a3412;
+  font-size: 0.93rem;
+}
+
+.launch-mini-steps {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.launch-mini-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 9px 7px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1.5px solid var(--border-soft);
+}
+
+.launch-mini-step.is-canvas-must {
+  border: 2px solid #ea580c;
+  background: #fff7ed;
+  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.16);
+}
+
+.lms-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--step-3);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.launch-mini-step.is-canvas-must .lms-num {
+  background: #ea580c;
+}
+
+.lms-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.lms-sub {
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.lms-badge-must {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.lms-arrow {
+  display: inline-flex;
+  align-items: center;
+  color: #ea580c;
+  font-weight: 900;
+  font-size: 1rem;
+}
+
+.launch-skip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.launch-skip-row input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--step-3);
+}
+
+.launch-check-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px 18px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.launch-go-btn {
+  flex: 1 1 240px;
+  justify-content: center;
+}
+
+/* --- Upgrade 3: Mobile / Tablet Sticky Single-Action Bottom Bar --- */
+.mobile-sticky-cta {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  body {
+    padding-bottom: 86px;
+  }
+
+  .toast {
+    bottom: 82px;
+  }
+
+  .mobile-sticky-cta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 253, 249, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1.5px solid var(--border-strong);
+    box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.12);
+  }
+
+  html[data-theme="mint"] .mobile-sticky-cta {
+    background: rgba(227, 238, 229, 0.96);
+  }
+
+  .mobile-sticky-main-btn {
+    flex: 1;
+    min-height: 48px;
+    justify-content: center;
+    font-size: 0.98rem;
+    font-weight: 800;
+  }
+
+  .mobile-sticky-cam-btn {
+    min-height: 48px;
+    padding-left: 14px;
+    padding-right: 14px;
+    white-space: nowrap;
+  }
+
+  .mobile-sticky-cta[data-stage="2"] .mobile-sticky-cam-btn,
+  .mobile-sticky-cta[data-stage="3"] .mobile-sticky-cam-btn {
+    display: none;
+  }
+
+  .kid-stuck-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .launch-mini-steps {
+    flex-direction: column;
+  }
+
+  .lms-arrow {
+    justify-content: center;
+    transform: rotate(90deg);
+  }
+}
+
+/* ============================================================================
+   Scrolling Layout Matching 國中全科圖解小幫手:
+   1. Desktop Sticky Left Column (#imagePanel follows smoothly as you scroll right panel)
+   2. Mobile 3-Step Wizard Tabs (no endless vertical scrolling on phones!)
+   ============================================================================ */
+@media (min-width: 980px) {
+  .workspace-grid {
+    align-items: start;
+  }
+
+  #imagePanel {
+    position: sticky;
+    top: 14px;
+    max-height: calc(100vh - 28px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+.mobile-step-tabs {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .app-header .brand-subtitle,
+  .app-header .stepper,
+  .flow-cue-bar {
+    display: none !important;
+  }
+
+  .app-header .header-inner {
+    padding: 8px 12px !important;
+    gap: 6px !important;
+  }
+
+  .app-header h1 {
+    font-size: 1.02rem !important;
+  }
+
+  .mobile-step-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 0 0 10px;
+    padding: 4px;
+    background: var(--bg-subtle);
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+  }
+
+  .mobile-step-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 8px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+
+  .mobile-step-tab.is-active {
+    background: var(--step-3);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(36, 94, 168, 0.24);
+  }
+
+  body[data-mobile-tab="photo"] #promptPanel {
+    display: none !important;
+  }
+
+  body[data-mobile-tab="setup"] #imagePanel,
+  body[data-mobile-tab="launch"] #imagePanel {
+    display: none !important;
+  }
+
+  body[data-mobile-tab="setup"] .mobile-launch-only {
+    display: none !important;
+  }
+
+  body[data-mobile-tab="launch"] .mobile-setup-only {
+    display: none !important;
+  }
+}
 
